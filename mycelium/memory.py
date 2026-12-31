@@ -44,7 +44,7 @@ class Graph:
                 self.facts[topic, field] = ev
             elif kind == "link":
                 self.links[topic] = ev
-            elif kind == "observe":
+            elif kind in ("observe", "association"):
                 self.samples[topic].append(ev)
             elif kind == "report":
                 self.reports[topic, field].append(ev)
@@ -60,10 +60,42 @@ class Graph:
         batch = self.samples.get(topic, [])
         if not batch:
             return None
+        attributed = [e for e in batch if e["kind"] == "association"]
+        if attributed:
+            return self.association(attributed)
         label, n = Counter(e["value"] for e in batch).most_common(1)[0]
         share = n/len(batch)
         return dict(target=label if n>=2 and share>=.8 else None,
                     kind="observed", evidence=sorted(e["id"] for e in batch), share=share)
+
+    def association(self, rows):
+        """One vote per connected set of eligible sources and upstream origins."""
+        parent = {}
+
+        def root(key):
+            parent.setdefault(key, key)
+            while parent[key] != key:
+                parent[key] = parent[parent[key]]
+                key = parent[key]
+            return key
+
+        excluded = sorted({e["actor"] for e in rows if self.trust(e["actor"]) < .5})
+        eligible = [e for e in rows if e["actor"] not in excluded]
+        for e in eligible:
+            source = root(("source", e["actor"]))
+            origin = root(("origin", e["origin"]))
+            parent[origin] = source
+
+        groups = defaultdict(set)
+        for e in eligible:
+            groups[root(("source", e["actor"]))].add(e["value"])
+        conflict = any(len(values) > 1 for values in groups.values())
+        votes = Counter(next(iter(values)) for values in groups.values() if len(values) == 1)
+        winner, count = votes.most_common(1)[0] if votes else (None, 0)
+        share = count / len(groups) if groups else 0.
+        target = winner if not conflict and count >= 2 and share >= .8 else None
+        return dict(kind="association", target=target, share=share, groups=len(groups),
+                    conflict=conflict, excluded=excluded, evidence=sorted(e["id"] for e in rows))
 
     def trust(self, source):
         hits = self.ratings.get(source, {})
@@ -196,7 +228,12 @@ class Memory:
     def link(self, topic, target):
         return self._record("link",topic,"inherits",text(target),"owner","owner")
 
-    def observe(self, topic, target, record):
+    def observe(self, topic, target, record, *, source=None, origin=None):
+        if source is not None or origin is not None:
+            if source is None or origin is None:
+                raise ValueError("Provide both source and origin")
+            return self._record("association",topic,"co-occurs",text(target),
+                                source,origin,text(record))
         return self._record("observe",topic,"co-occurs",text(target),"import",record,text(record))
 
     def grade(self, source, record, correct):

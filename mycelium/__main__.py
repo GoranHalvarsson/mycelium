@@ -63,7 +63,9 @@ def main():
         p=subs.add_parser(name)
         p.add_argument("topic");p.add_argument("target")
         if name=="observe":
-            p.add_argument("record",help="Independent record ID")
+            p.add_argument("record",help="Stable record ID within the topic")
+            p.add_argument("--source",help="Reporting source, requires --origin")
+            p.add_argument("--origin",help="Original upstream record, requires --source")
     p=subs.add_parser("report")
     p.add_argument("topic");p.add_argument("value");p.add_argument("source");p.add_argument("origin")
     p.add_argument("--field",default="priority")
@@ -130,7 +132,8 @@ def main():
         elif cmd=="report":event=db.report(args.topic,args.value,args.source,args.origin,args.field)
         elif cmd=="grade":event=db.grade(args.source,args.record,args.outcome=="right")
         elif cmd=="link":event=db.link(args.topic,args.target)
-        elif cmd=="observe":event=db.observe(args.topic,args.target,args.record)
+        elif cmd=="observe":
+            event=db.observe(args.topic,args.target,args.record,source=args.source,origin=args.origin)
         elif cmd=="undo":event=db.undo(args.event)
         output(dict(event=event,stale=[d["id"] for d in db.decisions() if d["stale"]]))
 
