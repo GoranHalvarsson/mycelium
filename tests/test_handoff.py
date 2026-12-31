@@ -13,13 +13,23 @@ from mycelium.memory import compact
 class BillingTests(unittest.TestCase):
     def setUp(self):
         self.bill = dict(organization="owner", plan="Free", billed_by_parent=False,
-                         card_on_file=True, period=dict(usage_cents=5), unavailable=[])
+                         card_on_file=True, period=dict(usage_cents=5), unavailable=[],
+                         credits=[dict(name="Free Plan Credit", remaining_cents=495)])
         self.sprite = dict(name="test", organization="owner", url_settings=dict(auth="sprite"),
                            spend_limit=dict(amount_cents=100, month_spend_cents=4, reached=False))
 
+    def test_live_plan_label_and_actual_remaining_credit(self):
+        bill = dict(self.bill, plan="Free Plan")
+        self.assertEqual(guard.check_billing(bill, "owner"), 5)
+        for credits in ([], None, [dict(name="Other", remaining_cents=500)],
+                        [dict(name="Free Plan Credit", remaining_cents=99)]):
+            with self.assertRaises(ValueError):
+                guard.check_billing(dict(bill, credits=credits), "owner")
+
     def test_denied_operations_never_touch_a_sprite(self):
-        for op, args in [("push", ["a","b"]), ("pull", ["a","b"]), ("exec", ["uname"])]:
-            for bill in [dict(self.bill, plan=p) for p in (None, "Developer", "Team")] + [
+        for op, args in [("push", ["a","b"]), ("pull", ["a","b"]), ("exec", ["uname"]),
+                         ("stream", ["bash", "assets.sh"])]:
+            for bill in [dict(self.bill, plan=p) for p in (None, "Developer", "Team", "Free Plan Trial")] + [
                     dict(self.bill, organization="other"), dict(self.bill, billed_by_parent=True),
                     dict(self.bill, card_on_file=False), dict(self.bill, period=None),
                     dict(self.bill, period=dict(usage_cents=401)), dict(self.bill, unavailable=["usage"])]:
@@ -41,6 +51,15 @@ class BillingTests(unittest.TestCase):
                        dict(organization="elsewhere"), dict(name="other")):
             with self.assertRaises(ValueError):
                 guard.check_limit({**self.sprite, **change}, "owner", "test")
+
+    def test_large_downloads_are_bounded_and_do_not_forward_ports(self):
+        with patch.object(guard, "control", side_effect=[self.bill, self.sprite]), \
+             patch.object(guard.subprocess, "call", return_value=0) as workload, \
+             patch("sys.stderr"):
+            guard.guarded("owner", "test", "stream", ["bash", "assets.sh"])
+            workload.assert_called_once_with([
+                "fly", "sprites", "exec", "--no-stdin", "--no-port-forward", "--timeout", "12m",
+                "-o", "owner", "-s", "test", "--", "bash", "assets.sh"])
 
     def test_check_each_time_and_do_not_allow_target_override(self):
         with patch.object(guard, "control", side_effect=[self.bill, self.sprite]*3) as observe, \

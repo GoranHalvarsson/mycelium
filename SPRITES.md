@@ -54,7 +54,7 @@ run_checked check
 
 ## Transfer only the required files
 
-Use a fresh destination on a stopped Sprite. Keep the same shell open. The example uses a sample profile. To use your own, copy your private priorities file instead in the second command. Do not upload a full checkout, credentials, previous results or a personal database.
+Use a fresh destination on a stopped Sprite. Keep the same shell open. The example uses a sample profile. To use your own, substitute your private priorities file in the copy command. Do not upload a full checkout, credentials, previous results or a personal database.
 
 ```bash
 umask 077
@@ -70,24 +70,49 @@ with ZipFile('private/handoff.zip', 'a') as z:
         z.write('mycelium/'+name)
     z.write('private/profile.json')
 PY
-run_checked push private/handoff.zip /tmp/handoff.zip
-run_checked exec bash -ec 'umask 077; cd "$HOME"; mkdir handoff-01; cd handoff-01; python3 -m zipfile -e /tmp/handoff.zip .; export MYCEL_CACHE="$PWD/models"; bash assets.sh; python3 -m mycelium.handoff seed private/run --live --preferences private/profile.json'
+digest=$(python3 -c 'import hashlib; print(hashlib.sha256(open("private/handoff.zip","rb").read()).hexdigest())')
+run_checked push private/handoff.zip "/tmp/handoff-$digest.zip"
+run_checked exec bash -ec '
+  umask 077
+  src=/tmp/handoff-$1.zip
+  test -f "$src" && test ! -L "$src" || exit 1
+  cd "$HOME"
+  mkdir handoff-01
+  cd handoff-01
+  if test -r "$src"; then cat "$src" > uploaded.zip; else sudo -n cat "$src" > uploaded.zip; fi
+  echo "$1  uploaded.zip" | sha256sum --check -
+  python3 -m zipfile -e uploaded.zip .
+  rm uploaded.zip
+  rm -f "$src" 2>/dev/null || sudo -n rm -f "$src"
+  python3 -c "from mycelium.github import gateway; gateway()"
+' bash "$digest"
+```
+
+Fly may upload the archive as a root-owned file with mode 0600. The fallback above copies only that file with elevated read access. Extraction and the models run as the normal Sprite user. Keep private files restricted. The `stream` operation uses the CLI's WebSocket mode for long jobs with a 12-minute timeout, no stdin and no port forwarding. If your network only permits HTTP POST, use `exec` in place of `stream`. If a download times out, repeat only the assets command once it has stopped. It verifies and reuses completed downloads.
+
+```bash
+run_checked stream bash -ec 'cd "$HOME/handoff-01"; export MYCEL_CACHE="$PWD/models"; bash assets.sh'
+run_checked stream bash -ec 'umask 077; cd "$HOME/handoff-01"; export MYCEL_CACHE="$PWD/models"; python3 -m mycelium.handoff seed private/run --live --preferences private/profile.json'
+run_checked exec bash -ec 'umask 077; cd "$HOME/handoff-01"; sha256sum private/run/memory.sqlite3 private/run/seed.json > private/writer.sha256; cat private/writer.sha256'
 fly sprites stop --cold -o "$ORG" "$S"
 fly sprites info -o "$ORG" -s "$S" --json
 ```
 
-Wait until the Sprite has stopped. Cold stop discards process memory and keeps files on persistent disk. Only the first stage calls GitHub. Missing access, missing issues and unavailable models fail the live run. The code never switches to a fixture during a live run.
+Wait for status `cold`. Cold stop discards process memory and keeps files on persistent disk. The first reader checks both hashes before opening SQLite. Only the first stage calls GitHub. Missing access, missing issues and unavailable models fail the live run. The code never switches to a fixture during a live run.
 
 ```bash
-run_checked exec bash -ec 'umask 077; cd "$HOME/handoff-01"; export MYCEL_CACHE="$PWD/models"; python3 -m mycelium.handoff read private/run'
-run_checked exec bash -ec 'umask 077; cd "$HOME/handoff-01"; export MYCEL_CACHE="$PWD/models"; python3 -m mycelium.handoff swap private/run; python3 -m mycelium.handoff replay private/run --html private/run/dashboard.html; python3 -m zipfile -c /tmp/handoff-result.zip private/run'
+run_checked stream bash -ec 'umask 077; cd "$HOME/handoff-01"; export MYCEL_CACHE="$PWD/models"; sha256sum --check private/writer.sha256; python3 -m mycelium.handoff read private/run'
+run_checked stream bash -ec 'umask 077; cd "$HOME/handoff-01"; export MYCEL_CACHE="$PWD/models"; python3 -m mycelium.handoff swap private/run'
+run_checked exec bash -ec 'umask 077; cd "$HOME/handoff-01"; python3 -m mycelium.handoff replay private/run --html private/run/dashboard.html; test ! -e "/tmp/handoff-$1-result.zip"; python3 -m zipfile -c "/tmp/handoff-$1-result.zip" private/run private/writer.sha256' bash "$digest"
 test ! -e private/handoff-result.zip
-run_checked pull /tmp/handoff-result.zip private/handoff-result.zip
+run_checked pull "/tmp/handoff-$digest-result.zip" private/handoff-result.zip
+python3 -m zipfile -t private/handoff-result.zip
+run_checked exec bash -ec 'cd "$HOME/handoff-01"; test -f private/run/swap.json; rm -f "/tmp/handoff-$1-result.zip"; rm -rf -- ./models' bash "$digest"
 fly sprites stop --cold -o "$ORG" "$S"
 fly sprites spend-limit -o "$ORG" -s "$S" --json
 ```
 
-On an interruption, stop the dedicated Sprite from the control plane. Cold storage can retain files including the models and the private profile. Remove only your own temporary files before the final stop if you no longer need them. Revoke temporary agent access after use. This leaves a separately configured GitHub connector in place.
+If a stage times out, inspect `private/run` before retrying. A complete stage writes its JSON record after the inference server exits. Preserve completed stages. If a stage exited without that record and modified the ledger, start a fresh run in a new directory. On an interruption, stop the dedicated Sprite from the control plane. Cold storage can retain files including the models and the private profile. The cleanup above assumes the new directory contains only this run's assets. Revoke temporary agent access after use. This leaves a separately configured GitHub connector in place.
 
 ## Recheck the downloaded run offline
 
