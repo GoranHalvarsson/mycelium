@@ -1,0 +1,8 @@
+{
+  "kind/bug": "NOW",
+  "sig/scheduling": "NEXT",
+  "sig/node": "NOW",
+  "sig/api-machinery": "LATER",
+  "needs-triage": "NEXT",
+  "lifecycle/frozen": "LATER"
+}

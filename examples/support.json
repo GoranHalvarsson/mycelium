@@ -1,0 +1,8 @@
+[
+  {"number":"S1","title":"A customer sees two receipts for one payment","labels":["support/defect"]},
+  {"number":"S2","title":"Why is a customer booking waiting when capacity is available?","labels":["support/capacity"]},
+  {"number":"S3","title":"A worker needs refreshed configuration after restart","labels":["support/machine"]},
+  {"number":"S4","title":"Which fields can our integration omit?","labels":["support/interface"]},
+  {"number":"S5","title":"Find the right team for a report with no steps","labels":["support/inbox"]},
+  {"number":"S6","title":"Reconsider an old request for additional export formats","labels":["support/parked"]}
+]
