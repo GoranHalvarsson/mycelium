@@ -4,6 +4,10 @@ Mycelium is a local memory engine for interchangeable language-model agents. It 
 
 The core runs on the Python standard library. The included inference adapter starts a CPU-only llama.cpp server on loopback for each agent session. There is no hosted model fallback, GitHub write capability, auto-submission or deployment.
 
+## Replay a handoff or run it on a Sprite
+
+Follow [the three-model walkthrough](SPRITES.md) for a local replay or a private Fly.io Sprite with the GitHub connector. The live path reads public Kubernetes issues, persists the writer’s notes across a cold stop and compares two readers with and without memory. The offline dashboard includes disagreements and the effect of correcting a priority. The host guard requires the Free plan and a private Sprite with an active $1 monthly limit before work.
+
 ## Start the workspace
 
 Use Python 3.10+ and SQLite. The included installer targets Linux x86-64, also available through WSL2. Execute commands from the extracted project root. For a clean Git checkout, create your own private preferences file from the example. The personal archive already includes one.

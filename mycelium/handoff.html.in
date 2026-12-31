@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Mycelium · Handoff replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ec;color:#162e28;font:15px/1.53 system-ui,sans-serif}
+main{width:min(1170px,93%);margin:auto}header,.row,.switch,.metrics,.strip,.sides,.maptop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.maptop{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid #c9d2c8}
+.mark{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:650;letter-spacing:-.7px}
+small,.tiny,.source,.label{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.085em}
+small,.dim,footer{color:#51665e}.source{border:1px solid #c8d6ca;padding:6px 10px;border-radius:20px}
+h1,h2,.num{font:400 46px/1.05 Georgia,serif;letter-spacing:-.04em;margin:0}h1{font-size:clamp(38px,4.6vw,63px)}h2{font-size:29px}
+.intro{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;padding:31px 0;align-items:center}
+p{margin:8px 0 0}.intro p{font-size:16px;max-width:600px;color:#425950}.metrics{justify-content:end;gap:24px}
+.num{font-size:39px;margin:6px 0;color:#145045}.metrics>div{border-left:1px solid #c1cfc3;padding-left:16px}
+.grid{display:grid;grid-template-columns:1.62fr 1fr;gap:16px}.box{min-width:0;background:#fffefa;border:1px solid #d5dccf;padding:22px;border-radius:18px}
+.network{background:radial-gradient(ellipse at 45% 45%,#1f493f,#0c2e28 85%);color:#e8f4e3;border-color:#15382f}
+.network small{color:#b4cfbf}.network .dim{color:#bfdbcc}.network h2{color:#f3f5e8}
+button{border:0;background:#edf0e9;color:#1b4237;cursor:pointer;font:550 13px/1.4 system-ui;padding:9px 13px;border-radius:16px;min-height:36px}
+button:focus-visible,summary:focus-visible{outline:3px solid #e29b38;outline-offset:3px}button:hover{box-shadow:inset 0 0 0 1px #79b577}
+button[aria-pressed=true]{background:#184e3f;color:white}.network button{background:#234d43;color:#d9ecdd}
+.network button[aria-pressed=true]{background:#d6f7a2;color:#12372c}
+.map{position:relative;margin:25px 0 15px;isolation:isolate}.map svg{width:100%;height:100%;inset:0;position:absolute;z-index:-1}
+.map .cols{display:grid;grid-template-columns:26% 38% 23%;justify-content:space-between;text-align:center;align-items:center}
+.map .cols+div{margin-top:7px}.map .group{width:100%;padding:0;min-height:62px;background:transparent;border-radius:10px}
+.map span{display:block;min-width:0;padding:9px 4px;background:#1f483d;border-radius:10px;border:1px solid #527568;font-size:13px;overflow-wrap:anywhere}
+.map .group[aria-pressed=true]{background:transparent}
+.group[aria-pressed=true] span{background:#dbf8a5;color:#103528;border-color:#dbf8a5}
+.group[aria-pressed=true] span:last-child{background:#ffd4aa;border-color:#ffd4aa}
+.path{stroke:#66978a;stroke-width:1.4;fill:none}.active{stroke:#daf5a4;stroke-width:2.6;stroke-dasharray:7 4;animation:travel 4s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-66}}@media(prefers-reduced-motion:reduce){.active{animation:none}}
+.strip{border-top:1px solid #426459;margin-top:12px;padding-top:16px;gap:7px}.strip+div{min-height:53px;margin-top:12px;font-size:14px}
+.switch{gap:6px}.sides{display:grid;grid-template-columns:1fr 1fr;margin:18px 0;gap:8px}
+.sides>div{background:#f0f3e9;border-radius:11px;padding:12px;min-width:0}.sides strong{font:500 22px/1.45 Georgia,serif;display:block;margin:4px 0}.sides .bad{background:#ffead9}.sides .ok{background:#deefce}
+.detail{display:flex;flex-direction:column;gap:15px}.detail h3{margin:6px 0;font:600 17px/1.33 system-ui;overflow-wrap:anywhere}
+.note{padding:9px 0 9px 14px;border-left:3px solid #8eae76;overflow-wrap:anywhere}.note p{margin:4px 0;font-size:14px}
+#verdict{font-size:14px;margin:0}#note{font:italic 18px/1.37 Georgia,serif}#proof{margin-top:8px;font-size:13px}
+footer{padding:17px 0 28px;font-size:13px}details{margin-top:14px}summary{cursor:pointer;font-weight:650}
+#manifest{word-break:break-all;white-space:pre-wrap;font-size:12px;line-height:1.7}.legend{margin-top:12px;font-size:13px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.metrics{justify-content:start}.map .group{min-height:54px}.detail{gap:12px}}
+@media(max-width:560px){.box{padding:16px}.intro{padding:20px 0;gap:16px}.mark{font-size:18px}.metrics{gap:12px}.num{font-size:29px}.metrics>div{padding-left:9px}small,.tiny,.source{font-size:10px}.map span{font-size:11px}.map{margin:16px 0}.map .group{min-height:53px}button{padding:8px 10px;font-size:12px}.strip+div{min-height:0}.sides>div{padding:9px}.sides strong{font-size:19px}.network h2{font-size:25px}.sides small{letter-spacing:0}.map .cols{grid-template-columns:26% 39% 23%}header{gap:8px}}
+</style></head>
+<body><main>
+<header><div class="mark"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#143d34"/><path d="M7 31 Q18 28 20 17 T11 9 M17 24 Q24 18 31 12 M20 22 Q30 22 32 30" stroke="#d6f7a2" stroke-width="1.7" fill="none"/><g fill="#d6f7a2"><circle cx="7" cy="31" r="2"/><circle cx="11" cy="9" r="2"/><circle cx="31" cy="12" r="3"/><circle cx="32" cy="30" r="2"/></g></svg>Mycelium</div>
+<div class="row"><small>Private replay</small><span class="source" id="source"></span></div></header>
+<div class="intro"><div><h1>What survived the handoff?</h1>
+<p>Qwen left a note for each label and exited. Two other models opened the same SQLite memory and triaged three new issues each.</p></div>
+<div class="metrics"><div><small>Priority matches</small><div class="num" id="score"></div><small>Alone → with memory</small></div>
+<div><small>First check</small><div class="num" id="checks"></div><small>Followed Qwen</small></div></div></div>
+<div class="grid"><section class="box network">
+<div class="maptop"><h2>Memory paths</h2><small id="revision"></small></div>
+<p class="dim legend">Select an issue to trace the saved priority and the writer’s note.</p>
+<div class="map" id="map"><div class="cols"><small>Issue</small><small>Label</small><small>Priority</small></div><svg id="edges" aria-hidden="true"></svg></div>
+<div class="strip" id="steps" aria-label="Inspect the correction">
+<button>1 · Original</button><button>2 · Correct</button><button>3 · Undo</button></div>
+<div id="effect" aria-live="polite"></div><div class="dim legend" id="trace"></div>
+</section>
+<section class="box detail"><div class="row"><small>Reader</small><div class="switch" id="models"><button>SmolLM2</button><button>Llama 3.2</button></div></div>
+<div aria-live="polite"><small id="issue"></small><h3 id="title"></h3>
+<div class="sides"><div id="cold"><small>Alone</small><strong></strong><span class="tiny"></span></div><div id="shared"><small>With memory</small><strong></strong><span class="tiny"></span></div></div>
+<p id="verdict"></p><div id="proof" class="dim"></div></div>
+<div class="note"><small id="writer"></small><p id="note"></p><p class="dim" id="example"></p></div>
+</section></div>
+<footer>
+<p id="scope"></p><p id="baseline"></p><p>Each issue retains one label. Priority matches measure agreement with the saved profile. Following a note does not prove it was good advice. No issue was edited.</p>
+<details><summary>Run details and verification</summary><pre id="manifest"></pre></details>
+</footer></main>
+<script>
+'use strict';
+const run=@@RUN@@;
+const $=s=>document.getElementById(s), src=run.source, stages=run.stages, fix=stages.read.output.correction;
+const readers=['read','swap'], pairs=readers.flatMap(k=>stages[k].output.rows), notes=stages.seed.output.notes;
+const firstTag=group=>group.issue.labels[0], saved=row=>row.shared.context.notes[0];
+let topic=0, step=0, reader=0;
+$('source').textContent=src.source==='sprite-github'?'Sprite · GitHub connector':'Archived GitHub sample';
+$('score').textContent=['cold','shared'].map(k=>pairs.filter(r=>r[k].raw.queue===r.shared.priority).length).join(' → ')+' / '+pairs.length;
+$('checks').textContent=pairs.filter(r=>r.shared.raw.check===saved(r).check).length+' / '+pairs.length;
+const frequencies=new Map();
+for(const n of notes) frequencies.set(n.check,(frequencies.get(n.check)||0)+1);
+const [common,count]=[...frequencies].sort((a,b)=>b[1]-a[1])[0];
+const coldChecks=pairs.filter(r=>r.cold.raw.check===saved(r).check).length;
+$('baseline').textContent='First checks matched '+coldChecks+' of '+pairs.length+' times without memory. Qwen chose '+common+' for '+count+' of '+notes.length+' labels. Always choosing '+common+' would match '+(count*readers.length)+' of '+pairs.length+'.';
+$('scope').textContent=src.repository+' · '+src.sampled_at.slice(0,16).replace('T',' ')+' UTC · '+pairs.length+' paired decisions across '+src.groups.length+' issues.';
+$('manifest').textContent=['Verified offline against saved requests, responses, decisions and revisions.',
+  ...Object.values(stages).map(s=>s.model+' · '+s.calls+' calls'),'Sample SHA-256 '+src.sha256,
+  ...src.pages.map(p=>p.path+' · '+p.count+' records · SHA-256 '+p.sha256)].join('\n');
+const buttons=src.groups.map((g,i)=>{
+ const b=document.createElement('button');b.className='group cols';
+ for(const value of ['#'+g.issue.number,firstTag(g),'']){const s=document.createElement('span');s.textContent=value;b.append(s)}
+ b.onclick=()=>{topic=i;render()};$('map').append(b);return b
+});
+function paths(){
+ const el=$('edges'), origin=$('map').getBoundingClientRect();el.replaceChildren();
+ buttons.forEach((b,i)=>{
+  const nodes=Array.from(b.children,n=>n.getBoundingClientRect());
+  for(let j=0;j<2;j++){
+   const a=nodes[j],z=nodes[j+1],x=a.right-origin.left-3,y=a.top-origin.top+a.height/2,end=z.left-origin.left+3,d=end-x;
+   for(const k of [-1,0,1]){
+    let path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M'+x+' '+(y+6*k)+' c'+d*.4+' '+k*14+' '+d*.5+' '+(-12*k)+' '+d+' '+k*2);
+    path.setAttribute('class','path'+(i===topic&&k===0?' active':''));
+    el.append(path)
+   }
+  }
+ })
+}
+const select=(id,index)=>[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+function render(){
+ select('models',reader); select('steps',step);
+ buttons.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===topic));
+  const tag=firstTag(src.groups[i]);
+  b.lastChild.textContent=tag===fix.topic&&step===1?fix.temporary:run.priorities[tag]
+ });
+ const stage=stages[readers[reader]], row=stage.output.rows[topic], g=src.groups[topic];
+ const value=row.shared.priority, note=saved(row);
+ $('revision').textContent='Revision '+[stages.seed.output.revision,fix.event,fix.undo][step];
+ $('effect').textContent=[
+  'Qwen wrote three notes. SmolLM2 read them before the correction, and Llama read them after undo.',
+  fix.topic+' changed from '+fix.before+' to '+fix.temporary+'. '+fix.affected.length+' earlier decision needed review. The other paths were unchanged.',
+  'Undo restored '+fix.restored+' in a new revision. The earlier bug decision still needs review because its evidence changed.'
+ ][step];
+ $('trace').textContent='Shared memory · '+fix.topic+'   '+fix.before+' → '+fix.temporary+' → '+fix.restored;
+ $('issue').textContent='#'+g.issue.number+' · '+firstTag(g);
+ $('title').textContent=g.issue.title;
+ for(const k of ['cold','shared']){
+  const box=$(k),answer=row[k].raw;
+  box.querySelector('strong').textContent=answer.queue;
+  box.querySelector('span').textContent=answer.check;
+  box.className=answer.queue===value?'ok':'bad'
+ }
+ const changed=topic===0&&step!==0&&reader===0;
+ $('verdict').textContent=(changed?'Earlier decision flagged. ':'')+
+ (row.shared.status==='matched'?'The model agreed with the stored priority and first check.':'Review required. The model disagreed with the priority or first check.');
+ $('proof').textContent='Recorded at revision '+stage.output.revision+' · Expected '+value+' / '+note.check+'. The timeline changes the map only.';
+ $('writer').textContent='Qwen2.5 · Note '+note.id+' · '+note.check;
+ $('note').textContent=note.memo;$('example').textContent='From #'+g.example.number+' · '+g.example.title;
+ paths()
+}
+[...$('models').children].forEach((b,i)=>b.onclick=()=>{reader=i;step=i===0?0:2;render()});
+[...$('steps').children].forEach((b,i)=>b.onclick=()=>{step=i;if(i===1){topic=0;reader=0}render()});
+window.addEventListener('resize',paths);render()
+</script></body></html>
