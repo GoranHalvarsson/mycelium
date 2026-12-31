@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'"><title>Mycelium · Recorded model handoff</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163d34;background:#f5f5ee;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:auto}header,.row,.identity,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid #c9d5c8}
+.identity{font-size:21px;font-weight:650;letter-spacing:-.7px}svg{width:37px}
+small,label,.meta{font:600 11px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:#526b61}
+h1,h2,.big{font:400 44px/1.1 Georgia,serif;letter-spacing:-.04em;margin:0}h1{font-size:clamp(35px,5vw,47px)}h2{font-size:30px}
+h3{margin:0;font-size:17px}p{margin:9px 0;color:#48675b}p:last-child{margin-bottom:0}
+.intro{padding:28px 0 23px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{min-width:0;background:#fffefa;border:1px solid #d5dccf;padding:22px;border-radius:20px;align-self:start;margin-bottom:18px}
+label{display:block;margin:17px 0 5px}
+button,input,textarea,select{font:inherit;border:1px solid #acbfb3;border-radius:9px;color:inherit;background:white;padding:10px 12px;max-width:100%;min-width:0}
+textarea,input,select{width:100%}textarea{resize:vertical;min-height:84px}button,select{cursor:pointer}
+button:hover{border-color:#153e33}button:disabled,select:disabled{opacity:.55;cursor:progress}button.primary{color:white;background:#165b45;border-color:#165b45}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d78832;outline-offset:3px}
+#reply{padding:18px;background:#113e34;color:white;border-radius:13px;margin:17px 0 0}
+#reply p,#reply small{color:#dcf2dd}#reply h3{color:#dbf8a5;margin-top:8px;font-size:22px}
+#reply.error{background:#71301f}.actions{gap:9px;margin:13px 0 0}.chip{padding:5px 9px;border-radius:6px;font-size:12px;background:#e6efe5;white-space:nowrap;letter-spacing:0}
+.NOW,.review{background:#f9ddc9;color:#883e1b}.NEXT,.ask{background:#f9eabe;color:#735315}.LATER{background:#e2e8fa;color:#374886}
+.matched{background:#d6edb8}.dim{font-size:13px;color:#516d61}
+.node{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:transparent;
+border:0;border-bottom:1px solid #d9e3d8;gap:10px;border-radius:0;padding:9px 5px;font-size:14px}
+.node:hover,.node.active{background:#edf4e5}.node.active{box-shadow:inset 3px 0 #348063;padding-left:9px}
+#nodes{max-height:230px;overflow:auto;margin-top:12px}
+#proof{border-radius:11px;background:#edf3e9;margin-top:14px;padding:14px;font-size:14px}
+#proof strong{display:block;margin-top:5px}
+#teach{display:grid;grid-template-columns:1.55fr 1fr auto;gap:6px}#teach>*{padding:9px}
+#model{max-width:250px}section,.node,#proof{overflow-wrap:anywhere}
+details{margin-top:13px}summary{cursor:pointer;font-weight:600}
+.log{padding:12px 0;border-bottom:1px solid #dae2d9}.log:last-child{border:0}.log button{padding:5px 8px;font-size:13px}
+footer{padding:0 0 25px;color:#526b61;font-size:13px}
+@media(max-width:780px){.cols{display:block}section{padding:16px}header{gap:7px}.intro{padding:18px 0}#model{max-width:100%}#teach{grid-template-columns:1fr 95px}#save{grid-column:span 2}input,select,textarea{font-size:16px}h2{font-size:27px}}
+.banner{display:grid;grid-template-columns:1.04fr 1fr;gap:26px;margin:24px 0;align-items:center}
+.hero{background:#113e34;color:#fffefa;padding:23px;border-radius:17px}
+.hero small,.hero p{color:#d2e7d3}.hero .big{color:#d6f1a9;margin-top:8px}.hero p{font-size:14px}
+.lead{font-size:17px;max-width:60ch}.intro{padding:0}
+.bar{margin:12px 0}.bar span{font-size:13px;font-weight:600}.track{overflow:hidden;background:#dfe6dc;border-radius:7px;display:block;margin:6px 0 0;height:13px}
+.track i{display:block;background:#8fa296;height:100%;border-radius:7px}.track i.green{background:#247858}
+.border{background:#eef2e8;padding:15px;border-radius:14px;min-width:0}
+.chooser{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.card{padding:14px;background:#eff3ea;border-radius:13px;overflow-wrap:anywhere;min-width:0}
+.code{font:500 14px ui-monospace,monospace;overflow-wrap:anywhere}
+.panel{padding:14px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tally{border-top:1px solid #cbd9ce;margin-top:12px;padding-top:12px}
+#tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;padding:12px 0}
+#tiles button{padding:8px 2px;border-radius:7px;border:1px solid transparent;font-size:13px}
+#tiles button[aria-pressed=true]{outline:2px solid #164135;outline-offset:1px}
+#tiles button b{display:block;font-size:12px}
+#tiles button.good{background:#d6ecba}#tiles button.bad{background:#f9ddc9}
+#tiles button.lost{background:#f7cabb}
+th,td{text-align:right;border-bottom:1px solid #d5dbd2;padding:10px 6px;font-size:14px}
+th:first-child,td:first-child{text-align:left}th{font-weight:550;color:#436353}
+table{width:100%;border-collapse:collapse}
+#note{margin:14px 0}
+@media(max-width:780px){.banner{grid-template-columns:1fr;gap:12px}.hero{padding:16px}#tiles{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:550px){.banner{margin:16px 0}.chooser,.panel{grid-template-columns:1fr;gap:5px}.hero .big{font-size:38px}#tiles{grid-template-columns:repeat(4,1fr);gap:6px}th,td{font-size:12px;padding:7px 2px}.tiny{display:none}.lead{font-size:16px}.actions{gap:5px}}
+</style></head>
+<body><main>
+<header><div class="identity">Mycelium · Local engine</div><small>Recorded run · Offline</small></header>
+<div class="banner"><div><h1>One memory, three models</h1><p class="lead">Qwen saved six handoff notes. Llama and SmolLM2 opened the same SQLite graph in fresh processes. Qwen then returned to test a correction and its reversal.</p></div>
+<div class="hero"><small>Raw model choices matching the saved priority</small><div class="big" id="score"></div>
+<p id="lead"></p></div></div>
+<section><small>01 / Paired comparisons</small><h2>Did the new agents use memory?</h2>
+<p>Choose a model and a set of cases. Each model saw every issue twice, once without memory and once with a retrieved priority and the previous agent’s note.</p>
+<div class="chooser"><div><label for="stage">Replacement model</label><select id="stage"><option value="read">Llama 3.2 · 1B</option><option value="swap">SmolLM2 · 1.7B</option></select></div>
+<div><label for="set">Issue source</label><select id="set"><option value="all">All 18 cases</option><option value="github">12 archived GitHub issues</option><option value="support">6 synthetic support cases</option></select></div></div>
+<div class="cols" id="bars"></div>
+<p id="conclusion"></p>
+<p class="dim">Queue agreement measures your label preferences. First-check continuity measures whether the next agent chose Qwen’s suggestion. The first check has no verified correct answer. Five of the six saved checks in this run were DUPLICATE.</p>
+</section>
+<section>
+<small>02 / Inspect each handoff</small><h2>What did the next agent see?</h2>
+<p>Choose an issue. Green indicates a queue match with memory. Orange indicates a mismatch. Each tile shows the model’s raw choice.</p>
+<div id="tiles"></div>
+<div id="detail" aria-live="polite">
+<small id="issue"></small><h3 id="title"></h3>
+<div id="note" class="border"><small>Memory path</small><p class="code" id="path"></p><small>Earlier handoff · Qwen2.5</small><p id="memo"></p></div>
+<div class="cols" id="decisions"></div>
+<p id="gate"></p></div></section>
+<section><small>03 / A correction travels through the graph</small><h2>Qwen returns</h2>
+<p>The same support issue ran three times. The harness temporarily changed the priority of kind/bug, a topic linked to support/defect. It restored the original preference before the last call.</p>
+<table><thead><tr><th>Stage</th><th>Memory</th><th>Model</th><th>Result</th></tr></thead><tbody id="return"></tbody></table>
+<p id="affected"></p><div id="challenges"></div>
+</section>
+<section><small>04 / Evidence</small><h2>Four independent model sessions</h2>
+<table><thead><tr><th>Model</th><th>Role</th><th>Calls</th><th>Tokens</th><th class="tiny">Inference time</th></tr></thead><tbody id="usage"></tbody></table>
+<p>All requests ran on local CPU servers. The 12 GitHub cases came from a previously saved Kubernetes snapshot with one retained label per issue. The six support cases use supplied co-occurrences. These 18 distinct examples are reused across models.</p>
+<p>The graph retrieves explicit decisions. This run measures whether the models follow the information they receive. It cannot show that the engine outperforms a dictionary or that generated notes are reliable.</p>
+</section>
+<footer>Read-only evidence viewer. Run the Python workspace in the accompanying archive to enter new issues, switch models and edit memory.</footer>
+</main><script>
+'use strict';
+const data=@@DATA@@, $=id=>document.getElementById(id);
+function el(tag,content,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=content;return e}
+const sum=(rows,c,key)=>rows.filter(r=>r[c][key]===(key==='queue'?r.expected:r.check)).length;
+const all=Object.values(data.scores).flatMap(d=>d.rows);
+$('score').textContent=sum(all,'cold','queue')+' → '+sum(all,'memory','queue')+' of '+all.length;
+$('lead').textContent='Without memory → with memory. Each of the two readers saw the same 18 cases. The engine flagged '+all.filter(r=>r.status==='review').length+' proposals for review.';
+function pick(r,idx){
+ let detail=data.stages[$('stage').value].results[r.number].memory;
+ $('issue').textContent='Issue '+r.number+' · '+r.topic;
+ $('title').textContent=detail.issue.title;
+ $('path').textContent=detail.context.proofs[0].path.map(p=>p.topic).concat(r.expected).join(' → ');
+ $('memo').textContent=r.check+' · '+detail.context.notes[0].memo;
+ $('decisions').replaceChildren();
+ for(let [key,t] of [['cold','Without memory'],['memory','With memory']]){
+  let dst=el('div','','card');dst.append(el('small',t),el('h3',r[key].queue+' / '+r[key].check),el('p',r[key].queue===r.expected?'Queue matches':'Queue differs'));
+  $('decisions').append(dst)
+ }
+ $('gate').textContent=r.status==='matched'?'The queue and proposed check match the memory.':'Review required. The model disagreed with the priority or the saved check. The original memory stayed unchanged.';
+ [...$('tiles').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)))
+}
+function render(){
+ let rows=['github','support'].filter(k=>$('set').value==='all'||k===$('set').value).flatMap(k=>data.scores[$('stage').value+'/'+k].rows);
+ $('bars').replaceChildren();
+ for(let [key,title] of [['queue','Priority matches'],['check','First-check continuity']]){
+  let box=el('div','','card');box.append(el('h3',title));
+  for(let [cond,name] of [['cold','Without memory'],['memory','With memory']]){
+   const n=sum(rows,cond,key),p=el('div','','bar'),track=el('div','','track'),fill=el('i','',cond==='cold'?'':'green');
+   fill.style.width=(100*n/rows.length)+'%';track.append(fill);p.append(el('span',name+' · '+n+' / '+rows.length),track);box.append(p)
+  }
+  $('bars').append(box)
+ }
+ const won=rows.filter(r=>r.cold.queue!==r.expected&&r.memory.queue===r.expected).length;
+ const lost=rows.filter(r=>r.cold.queue===r.expected&&r.memory.queue!==r.expected).length;
+ $('conclusion').textContent='With memory, '+won+' choices became correct and '+lost+' became incorrect. The other '+(rows.length-won-lost)+' kept the same correctness.';
+ $('tiles').replaceChildren();
+ rows.forEach((r,i)=>{
+  let b=el('button','#'+r.number,r.memory.queue===r.expected?'good':'bad');b.append(el('b',r.memory.queue));
+  b.onclick=()=>pick(r,i);$('tiles').append(b)
+ });
+ const start=Math.max(0,rows.findIndex(r=>r.cold.queue!==r.expected&&r.memory.queue===r.expected));
+ pick(rows[start],start)
+}
+$('stage').onchange=render;$('set').onchange=render;render();
+function tr(t,fields){const row=el('tr','');fields.forEach((v,i)=>row.append(el('td',v,i===4?'tiny':'')));$(t).append(row)}
+const q=data.stages.return.results;
+for(let [k,label] of [['before','Original'],['after','Corrected'],['restored','Restored']]){
+ const r=q[k];tr('return',[label,r.priority,r.raw.queue,r.status])
+}
+$('affected').textContent='The change marked '+q.affected.length+' earlier decisions for review. The event history preserved both versions.';
+for(let [i,title] of ['Unknown topic','Conflicting priorities','Untrusted instruction in a title'].entries()){
+ let c=q.challenges[i],p=el('p','','dim');p.append(el('strong',title+' · '),el('span',c.raw.queue+' proposed, '+c.status+' returned.'));$('challenges').append(p)
+}
+for(const [k,model,role] of [['write','Qwen2.5','Writer'],['read','Llama 3.2','Reader'],['swap','SmolLM2','Reader'],['return','Qwen2.5','Return']]){
+ let r=data.stages[k];tr('usage',[model,role,r.calls,r.tokens.toLocaleString('en-US'),r.seconds.toFixed(1)+' s'])
+}
+</script></body></html>

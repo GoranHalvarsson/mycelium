@@ -1,0 +1,14 @@
+{
+  "folders": [{"name": "Mycelium", "path": "."}],
+  "settings": {
+    "files.exclude": {"**/__pycache__": true},
+    "search.exclude": {"**/*.sqlite3": true, "**/private/**": true, "**/recorded/**": true}
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {"label":"Mycelium · open local workspace","type":"process","command":"python3","args":["-m","mycelium","ui"],"options":{"cwd":"${workspaceFolder}"},"problemMatcher":[]},
+      {"label":"Mycelium · unit tests","type":"process","command":"python3","args":["-m","unittest","-v"],"options":{"cwd":"${workspaceFolder}"},"group":"test","problemMatcher":[]}
+    ]
+  }
+}
