@@ -79,6 +79,27 @@ class WorkspaceTests(unittest.TestCase):
         self.m.undo(third)
         self.assertEqual(self.m.graph().recall("bug")["value"],"NOW")
 
+    def test_return_stage_reverses_only_its_own_correction(self):
+        from validate import perform
+
+        def infer(request):
+            return dict(model=request["model"],stop="stop",
+                        content=json.dumps(dict(queue="NOW",check="LOGS")))
+
+        for initial in ("LATER","NOW","NEXT"):
+            with self.subTest(initial=initial):
+                db=Memory(self.path.with_name(initial+".sqlite3"))
+                db.teach("kind/bug",initial)
+                db.link("support/defect","kind/bug")
+                previous=db.graph().rev
+                result=perform("return",db,infer)
+                self.assertEqual(result["before"]["priority"],initial)
+                self.assertGreater(result["change"],previous)
+                self.assertNotEqual(result["after"]["priority"],initial)
+                self.assertEqual(result["restored"]["priority"],initial)
+                self.assertEqual(db.graph().recall("kind/bug")["value"],initial)
+                self.assertEqual(db.history()[-1]["restores"],result["change"])
+
     def test_graph_paths_revalidate(self):
         self.m.link("payment","support")
         self.m.link("support","bug")

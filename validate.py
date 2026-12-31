@@ -50,11 +50,17 @@ def perform(stage,db,infer):
     else:
         task=example("support")[0]
         out["before"]=agent.triage(task)
-        rev=db.teach("kind/bug","LATER")
+        # Repeating the current priority reuses its event ID. Never undo that event.
+        original=db.graph()
+        initial=original.recall("kind/bug")["value"]
+        temporary="NOW" if initial=="LATER" else "LATER"
+        rev=db.teach("kind/bug",temporary)
+        check(rev>original.rev,"Correction did not create a new event")
         out["change"]=rev
         out["affected"]=[d["id"] for d in db.decisions() if d["stale"]]
         out["after"]=agent.triage(task)
         out["restored_event"]=db.undo(rev)
+        check(db.graph().recall("kind/bug")["value"]==initial,"Undo changed the original priority")
         out["restored"]=agent.triage(task)
         out["challenges"]=[agent.triage(row) for row in example("checks")]
     return out
