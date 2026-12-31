@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mycelium · Local workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163d34;background:#f5f5ee;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:auto}header,.row,.identity,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid #c9d5c8}
+.identity{font-size:21px;font-weight:650;letter-spacing:-.7px}svg{width:37px}
+small,label,.meta{font:600 11px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:#526b61}
+h1,h2,.big{font:400 44px/1.1 Georgia,serif;letter-spacing:-.04em;margin:0}h1{font-size:clamp(35px,5vw,47px)}h2{font-size:30px}
+h3{margin:0;font-size:17px}p{margin:9px 0;color:#48675b}p:last-child{margin-bottom:0}
+.intro{padding:28px 0 23px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{min-width:0;background:#fffefa;border:1px solid #d5dccf;padding:22px;border-radius:20px;align-self:start;margin-bottom:18px}
+label{display:block;margin:17px 0 5px}
+button,input,textarea,select{font:inherit;border:1px solid #acbfb3;border-radius:9px;color:inherit;background:white;padding:10px 12px;max-width:100%;min-width:0}
+textarea,input,select{width:100%}textarea{resize:vertical;min-height:84px}button,select{cursor:pointer}
+button:hover{border-color:#153e33}button:disabled,select:disabled{opacity:.55;cursor:progress}button.primary{color:white;background:#165b45;border-color:#165b45}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d78832;outline-offset:3px}
+#reply{padding:18px;background:#113e34;color:white;border-radius:13px;margin:17px 0 0}
+#reply p,#reply small{color:#dcf2dd}#reply h3{color:#dbf8a5;margin-top:8px;font-size:22px}
+#reply.error{background:#71301f}.actions{gap:9px;margin:13px 0 0}.chip{padding:5px 9px;border-radius:6px;font-size:12px;background:#e6efe5;white-space:nowrap;letter-spacing:0}
+.NOW,.review{background:#f9ddc9;color:#883e1b}.NEXT,.ask{background:#f9eabe;color:#735315}.LATER{background:#e2e8fa;color:#374886}
+.matched{background:#d6edb8}.dim{font-size:13px;color:#516d61}
+.node{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:transparent;
+border:0;border-bottom:1px solid #d9e3d8;gap:10px;border-radius:0;padding:9px 5px;font-size:14px}
+.node:hover,.node.active{background:#edf4e5}.node.active{box-shadow:inset 3px 0 #348063;padding-left:9px}
+#nodes{max-height:230px;overflow:auto;margin-top:12px}
+#proof{border-radius:11px;background:#edf3e9;margin-top:14px;padding:14px;font-size:14px}
+#proof strong{display:block;margin-top:5px}
+#teach{display:grid;grid-template-columns:1.55fr 1fr auto;gap:6px}#teach>*{padding:9px}
+#model{max-width:250px}section,.node,#proof{overflow-wrap:anywhere}
+details{margin-top:13px}summary{cursor:pointer;font-weight:600}
+.log{padding:12px 0;border-bottom:1px solid #dae2d9}.log:last-child{border:0}.log button{padding:5px 8px;font-size:13px}
+footer{padding:0 0 25px;color:#526b61;font-size:13px}
+@media(max-width:780px){.cols{display:block}section{padding:16px}header{gap:7px}.intro{padding:18px 0}#model{max-width:100%}#teach{grid-template-columns:1fr 95px}#save{grid-column:span 2}input,select,textarea{font-size:16px}h2{font-size:27px}}
+</style></head>
+<body><main>
+<header><div class="identity"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#113e34"/><path stroke="#d5f597" stroke-width="1.7" fill="none" d="M8 32 Q21 27 19 18 T10 8 M19 21 Q28 20 30 9 M16 27 Q26 23 32 30 M14 29 Q13 20 7 19"/><g fill="#d5f597"><circle cx="7" cy="19" r="2.7"/><circle cx="30" cy="9" r="2.7"/><circle cx="32" cy="30" r="2.7"/><circle cx="19" cy="20" r="3.3"/></g></svg>Mycelium</div>
+<small>Local workspace · <span id="revision">Opening</span></small></header>
+<div class="intro row"><div><h1>Issue triage</h1><p>Change agents here. Their shared memory stays on this machine.</p></div>
+<div><label for="model">Active agent</label><select id="model"><option value="qwen25">Qwen2.5 · 3B</option><option value="llama32">Llama 3.2 · 1B</option><option value="smollm2">SmolLM2 · 1.7B</option></select></div></div>
+<div class="cols"><section>
+<div class="row"><h2>Inbox</h2><small>Local copy</small></div>
+<label for="case">Example or custom issue</label><select id="case"></select>
+<label for="title">Title</label><textarea id="title" rows="3" maxlength="500"></textarea>
+<label for="labels">Labels · comma separated</label><input id="labels" placeholder="kind/bug">
+<div class="actions"><button id="review" class="primary">Triage issue</button><button id="handoff">Write handoff</button></div>
+<p class="dim">Triage saves a suggestion for review. A handoff saves a model’s proposed first check for one label. Only you can set a priority.</p>
+<div id="reply" aria-live="polite"><small>Ready</small><h3>Choose an issue and agent</h3><p>Local models start on demand. The first call may take a little longer.</p></div>
+</section>
+<section>
+<div class="row"><h2>Shared memory</h2><small id="count"></small></div>
+<p class="dim">Select a topic to inspect its evidence or update its priority.</p>
+<div id="nodes"></div><div id="proof" hidden></div>
+<button id="init" hidden>Load example preferences and links</button>
+<label for="topic">Set or correct a priority</label>
+<div id="teach"><input id="topic" placeholder="Topic" maxlength="128"><select id="priority" aria-label="Queue"><option>NOW</option><option>NEXT</option><option>LATER</option></select><button id="save" class="primary">Save</button></div>
+<details><summary>Recent memory changes</summary><div id="events"></div></details>
+</section></div>
+<section><div class="row"><h2>Decision history</h2><small>Last 12 calls</small></div><div id="history"></div></section>
+<footer>No GitHub write access. Issue titles, notes, preferences and decisions are stored in the local SQLite file.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+let db,selected='',busy=false;
+function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
+function chip(v){return el('span',v||'Unresolved','chip '+(v||''))}
+function say(title,note,error=false){
+ $('reply').className=error?'error':'';
+ $('reply').replaceChildren(el('small',error?'Attention':'Local agent'),el('h3',title),el('p',note))
+}
+function chooseTopic(topic){
+ selected=topic;
+ let r=db.nodes.find(n=>n.topic===topic);
+ $('topic').value=topic;
+ if(r&&r.value)$('priority').value=r.value;
+ $('proof').hidden=!r;
+ if(r){
+  $('proof').replaceChildren(el('small',r.status+' · '+(r.evidence.length?'event '+r.evidence.join(', '):'no confirmed priority')),el('strong',r.path.map(p=>p.topic).concat([r.value||'Unresolved']).join(' → ')));
+  if(r.note)$('proof').append(el('p',r.note.check+' · '+r.note.memo),el('span',r.note.author,'dim'))
+ }
+ for(let b of $('nodes').children)b.classList.toggle('active',b.dataset.topic===topic)
+}
+function chooseIssue(){
+ let i=db.issues[+$('case').value];
+ $('title').value=i?.title||'';$('labels').value=i?.labels.join(', ')||'';
+ chooseTopic(i?.labels[0]||'')
+}
+function render(){
+ $('revision').textContent='Revision '+db.revision;
+ $('count').textContent=db.nodes.length+' topics';
+ if(!$('case').options.length){
+   db.issues.forEach((v,i)=>$('case').add(new Option('#'+v.number+' · '+v.labels.join(', '),i)));
+   $('case').add(new Option('Custom issue',-1));chooseIssue()
+ }
+ $('nodes').replaceChildren();
+ for(const n of db.nodes){
+  const b=el('button','','node');b.dataset.topic=n.topic;
+  b.append(el('span',n.topic),chip(n.value));b.onclick=()=>chooseTopic(n.topic);$('nodes').append(b)
+ }
+ chooseTopic(selected);
+ $('init').hidden=db.revision!==0;
+ $('events').replaceChildren();
+ for(const v of db.events){
+  let row=el('div','','row log'),undo=el('button','Undo');
+  row.append(el('span','#'+v.id+' · '+v.topic+' · '+v.kind),undo);$('events').append(row);
+  undo.onclick=()=>send({action:'undo',id:v.id})
+ }
+ $('history').replaceChildren();
+ if(!db.recent.length)$('history').append(el('p','Triage an issue to see the model’s answer and the evidence it used.'));
+ for(const h of db.recent){
+   let log=el('div','','log'),row=el('div','','row');
+   row.append(el('small',h.model+' · #'+h.item.number),chip(h.stale?'Needs review':h.status));
+   log.append(row,el('p',h.item.title),el('span','Model '+h.proposal.queue+' / '+h.proposal.check+' · Original preference '+(h.context.priority||'unknown')+' · Current '+(h.current.priority||'unknown'),'dim'));
+   $('history').append(log)
+ }
+}
+async function send(payload){
+ if(busy)return;
+ busy=true;document.querySelectorAll('button,select,input,textarea').forEach(e=>e.disabled=true);
+ const call=['triage','handoff'].includes(payload.action);
+ if(call)say('Running locally…','Loading the selected model and reading the current memory.');
+ try{
+  let res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Mycelium':'local'},body:JSON.stringify(payload)});
+  let obj=await res.json();if(!res.ok)throw Error(obj.error||'Request failed');
+  db=obj.state;render();let x=obj.result;
+  if(payload.action==='triage'){
+    let status=x.status==='matched'?'Matches memory':x.status==='ask'?'Your input needed':'Review before using';
+    say(status,'Model proposed '+x.raw.queue+' / '+x.raw.check+'. Stored priority is '+(x.priority||'unresolved')+'. '+(x.status==='matched'?'':'Check the evidence before saving a preference.'));
+  }else if(payload.action==='handoff')say('Handoff saved',x.check+' · '+x.memo);
+  else if(payload.action!=='state')say('Memory updated','Revision '+db.revision+'. Earlier decisions affected by this change are marked for review.')
+ }catch(err){say('Could not complete the request',err.message,true)}
+ finally{busy=false;document.querySelectorAll('button,select,input,textarea').forEach(e=>e.disabled=false)}
+}
+$('case').onchange=chooseIssue;
+$('init').onclick=()=>send({action:'init'});
+$('save').onclick=()=>{selected=$('topic').value.trim();send({action:'teach',topic:selected,queue:$('priority').value})};
+function run(action){
+ const title=$('title').value.trim(),labels=$('labels').value.split(',').map(s=>s.trim()).filter(Boolean),base=db.issues[+$('case').value];
+ selected=labels[0]||'';
+ send({action,model:$('model').value,item:{number:base?.title===title?base.number:'local',title,labels}})
+}
+$('review').onclick=()=>run('triage');$('handoff').onclick=()=>run('handoff');send({action:'state'})
+</script></body></html>
