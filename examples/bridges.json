@@ -1,0 +1,14 @@
+[
+  ["support/defect", "kind/bug", "ticket-12"],
+  ["support/defect", "kind/bug", "ticket-45"],
+  ["support/capacity", "sig/scheduling", "ticket-33"],
+  ["support/capacity", "sig/scheduling", "ticket-79"],
+  ["support/machine", "sig/node", "ticket-14"],
+  ["support/machine", "sig/node", "ticket-50"],
+  ["support/interface", "sig/api-machinery", "ticket-29"],
+  ["support/interface", "sig/api-machinery", "ticket-81"],
+  ["support/inbox", "needs-triage", "ticket-66"],
+  ["support/inbox", "needs-triage", "ticket-26"],
+  ["support/parked", "lifecycle/frozen", "ticket-23"],
+  ["support/parked", "lifecycle/frozen", "ticket-43"]
+]

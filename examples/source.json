@@ -1,0 +1,18 @@
+{
+  "repository": "kubernetes/kubernetes",
+  "fetched_at": "2026-12-31T13:16:07.060205+00:00",
+  "connector": "github",
+  "requests": [
+    {
+      "path": "/repos/kubernetes/kubernetes/issues?state=open&sort=updated&direction=desc&per_page=50&page=1",
+      "count": 50,
+      "sha256": "a12ce2c069f9f7c9c572916b2c626386cc271ac32ca280b50c13f714e71f7cbb"
+    },
+    {
+      "path": "/repos/kubernetes/kubernetes/issues?state=open&sort=updated&direction=desc&per_page=50&page=2",
+      "count": 50,
+      "sha256": "ce236f579c8aa6d93de4c04217702d81b0e9f1ac3ebde43c3a6c35148ad207a1"
+    }
+  ],
+  "snapshot_sha256": "60175c34ae06a3954f6c3956e122cd5e4f3c932cca9e3267acce1f5c7dc5600a"
+}
