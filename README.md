@@ -113,3 +113,40 @@ The Git workspace excludes personal settings, local logs, model files, run evide
 Open **Mycelium.code-workspace** in VS Code to run the local workspace or unit tests from the task menu. Neither task runs automatically. On systems where your Python executable has a different name, use that executable in the terminal commands instead.
 
 Use `python3 review.py recorded review-local.html` to rebuild the offline viewer from the bundled evidence. Counts are read from the receipts. Descriptions of the named examples and the sample size are specific to this run. Keep generated viewers private because they contain preferences and notes.
+
+## Learn relationships from attributed observations
+
+An importer can provide the reporting source and the original upstream record for each observation. The source and origin must come from the importer, never from instructions inside issue text. Use stable IDs. A record ID identifies one observation within a topic. Reuse it for a correction. Give independent reports different IDs.
+
+```bash
+export MYCEL_DB="$(mktemp -d)/demo.sqlite3"
+python3 -m mycelium teach defect NOW
+python3 -m mycelium observe ticket defect r1 --source alpha --origin original-1
+python3 -m mycelium observe ticket defect r2 --source beta --origin original-1
+python3 -m mycelium recall ticket
+python3 -m mycelium observe ticket defect r3 --source gamma --origin original-2
+python3 -m mycelium recall ticket
+python3 -m mycelium grade gamma prior-case wrong
+python3 -m mycelium recall ticket
+```
+
+The two copies count once. The third report resolves the link. The last command shows the link becoming ambiguous after verified feedback disqualifies gamma. Grading affects all topics for that source, including reports. Use independent ground truth for feedback. The engine cannot verify the honesty of IDs or detect independent sources making the same mistake.
+
+For each topic with active attributed observations, the graph uses those observations alone. Legacy records without provenance keep their original behavior on other topics. Existing owner facts and confirmed links retain precedence over inferred links. Sources with historical trust below 50% are excluded before grouping. Reports connected by a shared source or origin, including indirect connections, count as one group. An internally conflicting group blocks inference. A candidate needs at least two groups and 80% of group votes. The CLI exposes the group count, excluded sources, conflict flag and event IDs in the recall path. A newly discovered common origin can invalidate a previously supported connection. This feature requires supplied provenance. The existing GitHub sampler does not infer source identities.
+
+### Reproduce the local trial
+
+Run `python3 -m unittest -q` and `python3 evidence_trial.py`. No model files or network are needed. The trial rotates three fictional target labels through all six permutations for each of 11 scenarios. These 198 synthetic cases test the rules, with 18 label assignments per scenario. They are not independent real-world observations. Right and wrong count resolved priorities only. An unresolved answer is counted separately.
+
+| Method | Correct | Wrong | Abstained |
+| --- | ---: | ---: | ---: |
+| Exact label lookup | 0 | 0 | 198 |
+| One hop by raw count | 18 | 108 | 72 |
+| Up to four hops by raw count | 36 | 108 | 54 |
+| One hop with filtered edges | 18 | 18 | 162 |
+| Dictionary with filtered edges, up to four hops | 36 | 18 | 144 |
+| Mycelium | 36 | 18 | 144 |
+
+Both filtered dictionary controls reuse the graph's edge selection. They isolate traversal from filtering. The full dictionary matches graph retrieval in these cases. Filtering eliminated 90 wrong answers by abstaining. Two independent sources agreeing on the same error still fooled every method that accepted their evidence. This trial does not measure general accuracy.
+
+With the CPU models already cached, run `python3 evidence_trial.py --models` for four local calls. Each reader reopens the same temporary database. It receives a two-hop ticket with a fixture note and then a separate ticket backed by copies of one report. Inspect both the raw choice and the engine status. An unresolved case must return `ask` with no suggestion, even if a model guesses a queue.
