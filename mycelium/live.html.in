@@ -22,7 +22,9 @@
 #more{display:flex;justify-content:center;gap:8px;margin-top:12px}
 #more button,.link{font-size:14px;color:var(--green);min-height:32px;text-decoration:underline;text-underline-offset:4px}
 #more:empty,#err:empty{display:none}
-#err{font-size:14px;color:var(--gold);margin:12px 0}
+#err{font-size:14px;color:var(--gold);margin:14px 0 0;padding:12px 14px;border:1px solid #ffcc873f;background:#ffcc8709;border-radius:12px}
+#err a{display:block;color:var(--green);font-weight:600;margin-top:6px;text-underline-offset:3px}
+#allowance{color:var(--muted);font-size:13px;margin:12px 0 0;text-align:center}
 summary{cursor:pointer;font-size:14px;color:var(--green);margin-top:16px}
 details small{color:var(--muted);display:block;margin-top:10px}
 #livebody .results td{font-size:12px}
@@ -40,7 +42,7 @@ details small{color:var(--muted);display:block;margin-top:10px}
 <header>
  <!--BRAND-->
  <div class="controls">
-  <a id="replay" hidden href="/replay" target="_blank" rel="noopener">Replay ↗︎</a>
+  <!--REPLAY-->
   <button id="restart" class="icon" title="New handoff" aria-label="New handoff" hidden></button>
   <button id="motion" class="round icon"></button>
  </div>
@@ -53,6 +55,7 @@ details small{color:var(--muted);display:block;margin-top:10px}
   <div id="err" role="alert"></div>
   <button id="next" disabled>Opening session…</button>
   <div id="more"></div>
+  <div id="allowance" hidden>Each session gets 2 starts and 4 reader runs per UTC day. Shared limits also apply.</div>
  </section>
 </main>
 <footer><span class="mini"><i></i><span id="revision">Private session</span></span><button class="icon" id="inspect">Inspect memory ↗︎</button></footer>
@@ -88,7 +91,7 @@ function inspect(){
    v.reader_order.map(id=>'<p>'+names[id]+' reopened a verified SQLite snapshot</p><code>'+esc(v.results[id].reopened)+'</code>').join('')+
    '<p>Each reader adds its own decision to the ledger. Later file checksums include these decisions.</p>':
    '<p>Choose one label and give it a priority. Qwen writes advice for the next issue. Only you can change the priority.</p>')+
-   '<p>One model runs at a time. This demo allows twelve writer attempts and twenty-four reader attempts per UTC day. Qwen stops automatically after one minute.</p>';
+   '<p>One model runs at a time. Each session gets 2 starts and 4 reader attempts per UTC day. The Sprite allows 2 starts per 10 minutes and 12 starts and 24 reader attempts per UTC day in total. Failed attempts count. Qwen stops automatically after one minute.</p>';
  $('modal').showModal();$('modal').scrollTop=0;
 }
 function network(v,active,ready){
@@ -117,6 +120,21 @@ function results(v){
  return '<table class="results"><thead><tr><th>Reader</th><th>Alone</th><th>With memory</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
  entries.map(([id,r])=>line(names[id]+' · '+v.priority+' / '+v.note.check,r.status==='matched'?'Matched':'Review')).join('');
 }
+function notice(message){
+ const box=$('err');
+ box.textContent=message||'';
+ if(message&&$('replay')){
+   const link=$('replay').cloneNode(false);
+   link.removeAttribute('id');
+   link.textContent='Watch the 36s replay ↗︎';
+   box.append(link);
+ }
+}
+function waitMessage(message,response){
+ const seconds=Number(response.headers.get('Retry-After'));
+ if(!seconds||seconds>=3600)return message;
+ return message+' Try again in '+(seconds<60?seconds+'s':Math.ceil(seconds/60)+' min')+'.';
+}
 function render(){
  clearTimeout(poll);
  const {view:v,active,progress,source,error}=session,local=source==='archive';
@@ -125,9 +143,9 @@ function render(){
  $('mode').textContent=local?'Local CPU':'Live mode';
  $('source').textContent=local?'Archived issues':'Fly.io Sprites';
  $('revision').textContent=v.rev?'SQLite · Revision '+v.rev:'Private session';
- $('replay').hidden=!session.replay;
+ $('allowance').hidden=!!v.note||!!progress;
  $('restart').hidden=!v.note||!!progress;
- $('err').textContent=error||'';
+ notice(error);
  $('next').disabled=!!progress;
  $('next').className='';
  let content='',cta='',extra='',counter='';
@@ -186,20 +204,33 @@ async function request(action,arg=null){
    if(action){
      const result=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json','X-Mycelium':'handoff'},
        body:JSON.stringify({action,arg,version:session.view.version||null})});
-     if(!result.ok)warning=(await result.json()).error||'Request refused. Refresh the page.';
+     if(!result.ok){
+       warning=waitMessage((await result.json()).error||'Request refused. Refresh the page.',result);
+       if([409,429,503].includes(result.status)){
+         $('next').disabled=false;
+         notice(warning);
+         if(session.active)poll=setTimeout(()=>request(),5000);
+         return;
+       }
+     }
    }
    const response=await fetch('/state',{cache:'no-store',headers:{'X-Mycelium':'handoff'}});
+   if(response.status===429){
+     notice(waitMessage((await response.json()).error,response));
+     $('next').textContent='Reconnect';$('next').disabled=false;task=[];
+     return;
+   }
    if(!response.ok)throw Error();
    const fresh=await response.json();
    if(warning)fresh.error=warning;
-   const unchanged=!action&&JSON.stringify(fresh)===JSON.stringify(session);
+   const unchanged=!action&&task?.length&&JSON.stringify(fresh)===JSON.stringify(session);
    session=fresh;
    if(unchanged&&(fresh.progress||fresh.active)){
      $('next').disabled=!!fresh.progress;
      poll=setTimeout(()=>request(),fresh.progress?1200:5000);
    }else render();
  }catch{
-   $('err').textContent='Connection interrupted. Check the current state before continuing.';
+   notice('Connection interrupted. Reconnect to check the current state.');
    $('next').textContent='Reconnect';$('next').disabled=false;task=[];
  }finally{waiting=false}
 }

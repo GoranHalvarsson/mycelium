@@ -2,6 +2,8 @@
 
 Run a private demo with one writer, two interchangeable readers and one persistent memory history per browser session. **Live mode** reads open public Kubernetes issues through the Sprites GitHub connector. **Local CPU** uses archived issue inputs and runs the same models. **Replay** opens the reviewed, fictional example in a separate tab and never runs a model. A failed live call cannot switch to either archive or replay.
 
+For a visitor-facing release, use the [independent static page and Live Mode limits](LAUNCH.md). The optional bundled replay below is useful for single-host private previews.
+
 ## Try it
 
 1. Choose a label and a priority. Press **Fetch issues & run Qwen**. The server reads one page of open issues, skips pull requests and duplicates, reserves the newest eligible issue for the reader, and gives Qwen the second one. Only the title, number and selected label enter the demo.
@@ -88,6 +90,6 @@ Before ending the operator session check the latest spend estimate, then use `fl
 
 ## Cost and data boundaries
 
-- A page load does not start inference. One model runs at a time. The server allows 12 writer attempts and 24 reader attempts total per UTC day. Failed model and connector attempts also count. A daily application limit still allows the optional replay. A stopped Sprite cannot serve either page.
+- A page load does not start inference. One model runs at a time. The server allows 12 writer attempts and 24 reader attempts total per UTC day. Failed model and connector attempts also count. A daily application limit still allows the optional replay. A stopped Sprite cannot serve its bundled replay. The independent static page stays available.
 - The Fly guard runs on the operator’s machine before deployment commands. It never gives the web service a Fly administration credential. Fly enforces its separate monthly Sprite limit. Estimates may lag and other services share the account allowance. A cap cannot guarantee availability or a zero invoice.
-- A host-only HTTP-only cookie keeps each browser’s handoff separate for 24 hours. Clearing it disconnects the browser from the saved handoff. Disk snapshots and usage counters remain on the private Sprite after a restart. Starting a new handoff detaches the old view and does not erase previous files. Budget for persistent model storage. Keep this release private. Review retention, request limits and abuse protection again before any public release.
+- A signed host-only HttpOnly cookie keeps each browser’s handoff separate for 24 hours. Clearing it disconnects the browser from the saved handoff. Disk snapshots and usage counters remain on the private Sprite after a restart. Starting a new handoff detaches the old view and does not erase previous files. Budget for persistent model storage. Keep the private preview separate from visitor data. The [full limits](LAUNCH.md#live-limits) cover each session, rolling starts and HTTP traffic.

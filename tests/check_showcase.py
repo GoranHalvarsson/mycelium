@@ -106,11 +106,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recording", type=Path)
     parser.add_argument("--chromium", help="Path to an existing Chromium executable")
+    parser.add_argument("--live-origin", help="Also test the two-option landing page offline")
     args = parser.parse_args()
     trace = showcase.recorded_trace(args.recording)
     errors = []
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
-        page_url = showcase.export(args.recording, Path(tmp) / "demo").as_uri()
+        page_url = showcase.export(args.recording, Path(tmp) / "demo", args.live_origin).as_uri()
         browser = pw.chromium.launch(executable_path=args.chromium)
         page = browser.new_page(viewport={"width": 390, "height": 844},
                                 offline=True, reduced_motion="reduce")

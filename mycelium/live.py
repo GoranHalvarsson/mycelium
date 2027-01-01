@@ -1,19 +1,18 @@
 """Private handoff sessions. SQLite and the saved view survive service restarts."""
-from contextlib import ExitStack, closing
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
 import secrets
-import sqlite3
 import threading
 
 from . import github, local
 from .agent import Agent
+from .limits import Budget, DAILY as LIMITS, Limit
 from .memory import Memory, QUEUES, compact
 
 READERS = ("llama32", "smollm2")
-LIMITS = {"write": 12, "read": 24}
 IDLE_SECONDS = 60
 
 
@@ -48,10 +47,6 @@ class Busy(Exception):
     pass
 
 
-class Limit(Exception):
-    pass
-
-
 class Studio:
     """One model at a time. Browser sessions have independent, private histories."""
 
@@ -62,18 +57,7 @@ class Studio:
         self.lock = threading.RLock()
         self.writer = self.job = None
         self.errors = {}
-
-    def _quota(self, action):
-        # Charge attempts before contacting GitHub or starting inference.
-        with closing(sqlite3.connect(self.root / "usage.sqlite3")) as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            db.execute("CREATE TABLE IF NOT EXISTS calls(day, action)")
-            day = utc()[:10]
-            count = db.execute("SELECT COUNT(*) FROM calls WHERE day=? AND action=?",
-                               (day, action)).fetchone()[0]
-            if count >= LIMITS[action]:
-                raise Limit
-            db.execute("INSERT INTO calls VALUES(?, ?)", (day, action))
+        self.budget = Budget(self.root)
 
     def _file(self, sid):
         return self.root / (sha256(sid.encode()).hexdigest() + ".json")
@@ -140,7 +124,8 @@ class Studio:
             if self.writer:
                 raise Busy
             if action in LIMITS:
-                self._quota(action)
+                # Charge before GitHub or inference, even if the worker fails.
+                self.budget.charge(sid, action)
             thread = threading.Thread(target=self._work, args=(sid, view, action, arg))
             self.job = [sid, "Preparing handoff", thread]
             thread.start()

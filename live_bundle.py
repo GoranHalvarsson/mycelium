@@ -8,7 +8,7 @@ from mycelium import showcase
 
 FILES = ("assets.sh", *("mycelium/" + name for name in (
     "__init__.py", "memory.py", "agent.py", "local.py", "github.py", "living.py",
-    "living.html", "showcase.py", "live.py", "live_web.py", "live.html.in")))
+    "living.html", "showcase.py", "limits.py", "live.py", "live_web.py", "live.html.in")))
 
 
 def bundle(target, recording=None):
