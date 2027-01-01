@@ -80,7 +80,16 @@ class Studio:
 
     def _load(self, sid):
         path = self._file(sid)
-        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        if not path.is_file():
+            return {}
+        view = json.loads(path.read_text(encoding="utf-8"))
+        if "reader_order" not in view:
+            # Older two-reader sessions stored sorted object keys. Only the
+            # first reader reopened the unmodified writer snapshot.
+            view["reader_order"] = sorted(
+                view["results"], key=lambda reader: view["results"][reader]["reopened"] != view["written"]
+            )
+        return view
 
     def status(self, sid):
         with self.lock:
@@ -158,7 +167,7 @@ class Studio:
                 reason = "Could not read two open GitHub issues. Check the connector and try again."
                 self._progress("Opening the local archive" if self.archive else "Reading GitHub through the Sprite")
                 pair = fetch(arg["topic"], self.archive)
-                view.update(arg, **pair, sampled=utc(), results={})
+                view.update(arg, **pair, sampled=utc(), results={}, reader_order=[])
                 db.teach(view["topic"], view["priority"])
                 for key in ("example", "issue"):
                     db.link(github.REPO + "#" + view[key]["number"], view["topic"])
@@ -184,6 +193,7 @@ class Studio:
                     raise ValueError
                 view["results"][arg] = dict(cold=cold["raw"], shared=warm["raw"],
                                             status=warm["status"], reopened=view["digest"])
+                view["reader_order"].append(arg)
             elif action == "correct":
                 view["change"] = db.teach(view["topic"], arg)
             elif action == "undo":

@@ -64,6 +64,7 @@ class LiveTest(unittest.TestCase):
             self.action("read", "llama32")
         second = self.action("read", "smollm2")["view"]
         self.assertEqual(second["results"]["smollm2"]["reopened"], first["digest"])
+        self.assertEqual(second["reader_order"], ["llama32", "smollm2"])
         self.assertEqual(self.events, [(evt, model) for model in ("qwen25", *live.READERS)
                                        for evt in ("start", "stop")])
         self.assertEqual(self.action("correct", "NEXT")["view"]["stale"], 2)
@@ -72,6 +73,25 @@ class LiveTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.action("undo")
         self.assertFalse(self.action("reset")["view"])
+
+    def test_reverse_reader_order_survives_reload_and_legacy_snapshot(self):
+        self.action("write", self.settings)
+        self.action("stop")
+        self.action("read", "smollm2")
+        second = self.action("read", "llama32")["view"]
+        expected = ["smollm2", "llama32"]
+        self.assertEqual(second["reader_order"], expected)
+        self.assertEqual(self.action("correct", "LATER")["view"]["reader_order"], expected)
+        self.action("undo")
+        self.studio.close()
+        resumed = live.Studio(self.root, archive=True)
+        self.addCleanup(resumed.close)
+        self.assertEqual(resumed.status("first")["view"]["reader_order"], expected)
+        path = resumed._file("first")
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        del snapshot["reader_order"]
+        path.write_text(json.dumps(snapshot, sort_keys=True), encoding="utf-8")
+        self.assertEqual(resumed.status("first")["view"]["reader_order"], expected)
 
     def test_partial_or_tampered_memory_cannot_be_used(self):
         view = self.action("write", self.settings)["view"]

@@ -85,14 +85,14 @@ function inspect(){
    line('First check',v.note.check)+line('Writer',session.active?'Running':'Exited')+
    line('SQLite revision',v.rev)+line('Stale decisions',v.stale)+
    '<p>File checksum after Qwen wrote the note</p><code>'+esc(v.written)+'</code>'+
-   Object.entries(v.results).map(([id,r])=>'<p>'+names[id]+' reopened a verified SQLite snapshot</p><code>'+esc(r.reopened)+'</code>').join('')+
+   v.reader_order.map(id=>'<p>'+names[id]+' reopened a verified SQLite snapshot</p><code>'+esc(v.results[id].reopened)+'</code>').join('')+
    '<p>Each reader adds its own decision to the ledger. Later file checksums include these decisions.</p>':
    '<p>Choose one label and give it a priority. Qwen writes advice for the next issue. Only you can change the priority.</p>')+
    '<p>One model runs at a time. This demo allows twelve writer attempts and twenty-four reader attempts per UTC day. Qwen stops automatically after one minute.</p>';
  $('modal').showModal();$('modal').scrollTop=0;
 }
 function network(v,active,ready){
- const ids=Object.keys(v.results||{}),latest=ids.at(-1), flagged=v.stale||ids.some(i=>v.results[i].status==='review');
+ const ids=v.reader_order||[],latest=ids.at(-1), flagged=v.stale||ids.some(i=>v.results[i].status==='review');
  const who=active||!v.note?'Qwen 2.5':latest?names[latest]:'Offline';
  coords=[[.49,.455,mint,true,'core','Shared memory'],
  [.161,.225,active||latest||!v.note?purple:dim,!!active||!!latest||!v.note,who==='Offline'?'off':'cpu',who],
@@ -111,15 +111,16 @@ function network(v,active,ready){
 }
 function results(v){
  const cell=r=>esc(r.queue)+'<small>'+esc(r.check)+'</small>';
- const rows=Object.entries(v.results).map(([key,r])=>'<tr><th scope="row">'+names[key]+'</th><td>'+cell(r.cold)+'</td>'+
+ const entries=v.reader_order.map(id=>[id,v.results[id]]);
+ const rows=entries.map(([key,r])=>'<tr><th scope="row">'+names[key]+'</th><td>'+cell(r.cold)+'</td>'+
   '<td class="'+(r.status==='matched'?'':'warn')+'">'+cell(r.shared)+'</td></tr>');
  return '<table class="results"><thead><tr><th>Reader</th><th>Alone</th><th>With memory</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
- Object.entries(v.results).map(([id,r])=>line(names[id]+' · '+v.priority+' / '+v.note.check,r.status==='matched'?'Matched':'Review')).join('');
+ entries.map(([id,r])=>line(names[id]+' · '+v.priority+' / '+v.note.check,r.status==='matched'?'Matched':'Review')).join('');
 }
 function render(){
  clearTimeout(poll);
  const {view:v,active,progress,source,error}=session,local=source==='archive';
- const ids=Object.keys(v.results||{}),other=Object.keys(names).find(k=>!ids.includes(k));
+ const ids=v.reader_order||[],other=Object.keys(names).find(k=>!ids.includes(k));
  state.step=ids.length?3:active?1:v.note?2:0;
  $('mode').textContent=local?'Local CPU':'Live mode';
  $('source').textContent=local?'Archived issues':'Fly.io Sprites';
