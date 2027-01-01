@@ -2,7 +2,7 @@
 
 ![Mycelium runs on Fly.io Sprites. The agent dies. The knowledge lives on. Qwen leaves a note on disk, a Sprite stops, and Llama reads it in a new session.](docs/handoff.gif)
 
-**[Try it live on Fly.io](https://mycel-05-64gy.sprites.app/) · [Watch the 36-second demo](https://mycelium-handoff.vigilantbeetle512.chatgpt.site/)**
+**[Watch the film (42s)](https://github.com/GoranHalvarsson/mycelium/releases/tag/demo-film) · [Try it live on Fly.io](https://mycel-05-64gy.sprites.app/) · [Interactive replay (36s)](https://mycelium-handoff.vigilantbeetle512.chatgpt.site/)**
 
 **Mycelium is a personal GitHub agent that remembers your priorities when you switch AI models.** It runs on [Fly.io Sprites](SPRITES.md) and reads real bug reports through the Sprites GitHub connector.
 
