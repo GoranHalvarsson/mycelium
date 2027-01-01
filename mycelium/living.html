@@ -138,6 +138,22 @@ code{font:13px/1.6 var(--mono);color:var(--green)}
 #tour{display:flex;color:#d0e7dc;font-size:12px;min-height:30px}
 #tour svg,#manual svg{width:15px;height:15px}
 #manual{display:flex;width:100%;margin-top:9px;color:#cadbd6}
+#launch,#launchHint{display:none}
+.overview #launch{display:flex;align-items:center;gap:6px;color:var(--lilac);background:#c9b0ff0c;border:1px solid #c9b0ff77;border-radius:12px;font-weight:600;height:52px;padding:0 16px;font-size:15px}
+.overview #launch svg{width:15px;height:15px}
+.overview #launch:hover{background:#c9b0ff20;color:white}
+.overview #launchHint{display:block;text-align:center;color:var(--muted);font-size:13px;margin:12px auto 0;max-width:320px}
+@media(max-width:820px){
+ .overview:has(#launch){display:flex;flex-direction:column}
+ [data-showcase] .overview:has(#launch) .action{order:-2;margin-top:0}
+ .overview #launchHint{order:-1;margin:10px auto 16px;padding-bottom:15px;border-bottom:1px solid var(--rule)}
+ .overview #launch{height:48px}
+}
+@media(max-width:385px){
+ .overview #launch{padding:0 8px;font-size:13px;gap:3px}
+ .overview:has(#launch) #next{font-size:13px;gap:6px}
+ .overview:has(#launch) #next svg{display:none}
+}
 #manual:hover,#tour:hover{color:var(--green)}
 [data-showcase] #steps{margin:10px 0 23px}
 [data-showcase] #steps .moving{background:#ffffff18}
@@ -251,7 +267,8 @@ code{font:13px/1.6 var(--mono);color:var(--green)}
   <div class="step mini"><span id="counter"></span><span id="phase"></span><button id="tour" hidden></button></div>
   <div id="steps" class="dots" aria-hidden="true"></div>
   <div id="content" aria-live="polite"></div>
-  <div class="action"><button id="back" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="next"></button></div>
+  <div class="action"><button id="back" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="next"></button><!--LIVE-OPTION--></div>
+  <!--LIVE-HINT-->
   <button id="manual" hidden></button>
  </section>
 </main>
@@ -475,6 +492,8 @@ function comparison(c){
  return '<table class="results"><thead><tr><th scope="col">Reader</th><th scope="col">Alone</th><th scope="col">With memory</th></tr></thead><tbody>'+rows+'</tbody></table>'+
    '<div class="outcome">'+(missed.length?svg('alert'):svg('check'))+'<span>'+reason+'</span></div>';
 }
+const launch=$('launch');
+if(launch)launch.onclick=()=>window.open(launch.dataset.origin,'_blank','noopener,noreferrer');
 function renderOverview(c){
  const split=c.readers.llama32.shared.queue!==c.readers.smollm2.shared.queue;
  $('counter').textContent='Recorded locally';
@@ -485,7 +504,7 @@ function renderOverview(c){
    issue(trace.followup)+comparison(c);
  $('manual').innerHTML='Explore step by step '+svg('arrow');
  $('next').className='';
- $('next').innerHTML=svg('play')+' Play the handoff <span>36s</span>';
+ $('next').innerHTML=svg('play')+(launch?' Watch the demo':' Play the handoff')+' <span>36s</span>';
  network();
 }
 function render(){

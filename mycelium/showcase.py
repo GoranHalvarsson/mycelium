@@ -5,6 +5,7 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 
 from .living import render
 
@@ -29,12 +30,31 @@ def recorded_trace(source):
     return trace
 
 
-def build_page(source):
+def sprite_origin(origin):
+    if not re.fullmatch(r"https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.sprites\.app", origin):
+        raise ValueError("Supply the exact HTTPS Sprite origin without a trailing slash")
+    return origin
+
+
+def build_page(source, live_origin=None):
     html = render(recorded_trace(source))
     root = '<html lang="en">'
     if html.count(root) != 1 or html.count("<script>") != 1:
         raise ValueError("Unexpected demo template")
     html = html.replace(root, '<html lang="en" data-showcase>')
+    if live_origin is not None:
+        # Keep the destination inert until a deliberate click. No wake-up
+        # probes, embedded frames, speculative navigation or referrer.
+        slot = "<!--LIVE-OPTION-->"
+        if html.count(slot) != 1 or html.count("<!--LIVE-HINT-->") != 1:
+            raise ValueError("Missing live option")
+        html = html.replace(slot, f'<button id="launch" data-origin="{sprite_origin(live_origin)}" '
+                            'aria-describedby="launchHint">Try it live '
+                            '<svg viewBox="0 0 24 24" aria-hidden="true">'
+                            '<path d="M5 19 19 5M5 5h14v14"/></svg></button>')
+        html = html.replace("<!--LIVE-HINT-->", '<div id="launchHint">Live opens a new tab with '
+                            'real Kubernetes issues and models on a Fly.io Sprite.</div>')
+        html = html.replace('<head>', '<head>\n<meta name="referrer" content="no-referrer">')
     # Only the trusted template's executable script can run. Keep styles inline
     # for the responsive canvas and node positions. No requests are needed.
     js = html.split("<script>")[1].split("</script>")[0]
@@ -45,8 +65,8 @@ def build_page(source):
     return html.replace(old, f"script-src 'sha256-{digest}'; connect-src 'none';").encode()
 
 
-def export(source, directory):
-    page = build_page(source)
+def export(source, directory, live_origin=None):
+    page = build_page(source, live_origin)
     directory = Path(directory)
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
     target = directory / "index.html"
@@ -83,19 +103,20 @@ class Preview(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recording", type=Path, help="Reviewed recorded HTML or previous showcase")
+    parser.add_argument("--live-origin", help="Offer an optional Live Mode button for this HTTPS Sprite")
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--output", type=Path, help="Fresh directory for index.html")
     choice.add_argument("--preview", action="store_true", help="Open a loopback-only server")
     args = parser.parse_args()
     try:
         if args.preview:
-            page = build_page(args.recording)
+            page = build_page(args.recording, args.live_origin)
             with ThreadingHTTPServer(("127.0.0.1", 0), Preview) as server:
                 server.page = page
                 print(f"http://127.0.0.1:{server.server_port}/  ·  Ctrl+C to stop", flush=True)
                 server.serve_forever()
         else:
-            print(export(args.recording, args.output))
+            print(export(args.recording, args.output, args.live_origin))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     except KeyboardInterrupt:

@@ -8,6 +8,8 @@ The **Sprites GitHub connector** reads issues. Qwen leaves a note on the Sprite�
 
 ## Try the demo
 
+[Prepare the two demo options](LAUNCH.md) to let visitors **Watch the demo** in 36 seconds or **Try it live** on Fly.io. The interactive replay can run independently even when the Sprite is offline.
+
 [Run Live Mode on a private Fly.io Sprite](LIVE.md) to fetch open issues through the GitHub connector, end Qwen’s process and compare two new readers against the same saved rule.
 
 On GitHub, select [living.html](mycelium/living.html) → **Download raw file**. Open it in your browser. The demo works offline with no install, account or API key.

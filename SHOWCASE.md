@@ -2,6 +2,8 @@
 
 If you have `Mycelium-Showcase.html`, open it in a browser and press **Play the handoff**. Everything works offline. Reload to reset the demo. In a source checkout, [living.html](mycelium/living.html) is the scripted walkthrough. The reviewed model recording stays outside Git.
 
+For a page with both **Watch the demo** and **Try it live**, see the [two-service setup](LAUNCH.md). The optional Live Mode button opens a separate tab.
+
 ## What to try
 
 1. Select **SmolLM2** on the opening screen. See its two answers, Qwen’s note and the path from a renewal issue to the duplicate-charge rule.

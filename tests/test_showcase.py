@@ -42,6 +42,23 @@ class ShowcaseTests(unittest.TestCase):
         digest = b64encode(sha256(script.encode()).digest()).decode()
         self.assertIn(f"script-src 'sha256-{digest}'", html)
 
+    def test_independent_landing_keeps_the_sprite_inert_until_click(self):
+        origin = "https://demo.sprites.app"
+        with self.pin:
+            page = showcase.export(self.source, self.out, origin)
+            html = page.read_text(encoding="utf-8")
+            self.assertEqual(html.count(origin), 1)
+            self.assertIn(f'data-origin="{origin}"', html)
+            self.assertIn("connect-src 'none'", html)
+            self.assertIn("noopener,noreferrer", html)
+            self.assertEqual(showcase.build_page(page, origin), page.read_bytes())
+            self.assertNotIn(origin.encode(), showcase.build_page(page))
+            for invalid in ("http://demo.sprites.app", origin + ".other.tld", origin + "/x",
+                            origin + "#token", origin + "/?token=test", origin + '"', origin + ":8080",
+                            "https://user@demo.sprites.app", "https://x-.sprites.app", ""):
+                with self.assertRaises(ValueError):
+                    showcase.build_page(self.source, invalid)
+
     def test_production_pin_rejects_scripted_or_unreviewed_content(self):
         for source in (living.TEMPLATE, self.source):
             with self.assertRaises(ValueError):
