@@ -59,9 +59,10 @@ class Handler(BaseHTTPRequestHandler):
         return self.headers.get("Host")==f"127.0.0.1:{self.server.server_port}"
 
     def do_GET(self):
-        if not self.valid_host() or self.path!="/":
+        pages = {"/": "index.html", "/demo": "living.html"}
+        if not self.valid_host() or self.path not in pages:
             return self.send(404,{})
-        self.send(200,Path(__file__).with_name("index.html").read_bytes(),"text/html")
+        self.send(200,Path(__file__).with_name(pages[self.path]).read_bytes(),"text/html")
 
     def do_POST(self):
         if (not self.valid_host() or self.path!="/api" or
