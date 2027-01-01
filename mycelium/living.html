@@ -126,6 +126,107 @@ code{font:13px/1.6 var(--mono);color:var(--green)}
 }
 @media(max-width:385px){.controls{gap:6px}.brand{font-size:17px;gap:5px}.brand svg{width:26px}#mode{font-size:8px;padding:4px 5px;margin-left:0;letter-spacing:.4px;white-space:nowrap}.node .label{font-size:10px;padding:4px 5px}.node.core .label{font-size:11px}.node small{display:none!important}.panel{padding:18px}.pair .mini{font-size:9px}.legend{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* The static showcase opens on the recorded comparison. */
+[hidden]{display:none!important}
+[data-showcase] .brand #mode{color:var(--green);border-color:#91f0ca45}
+[data-showcase] #evidence{color:#d8c8ff}
+[data-showcase] .panel{background:linear-gradient(145deg,#142829f7,#0b191bf7)}
+[data-showcase] .action{margin-top:22px}
+[data-showcase] .legend{flex-wrap:wrap}
+[data-showcase] #steps i{position:relative;overflow:hidden}
+#tour,#manual{align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;min-height:42px}
+#tour{display:flex;color:#d0e7dc;font-size:12px;min-height:30px}
+#tour svg,#manual svg{width:15px;height:15px}
+#manual{display:flex;width:100%;margin-top:9px;color:#cadbd6}
+#manual:hover,#tour:hover{color:var(--green)}
+[data-showcase] #steps{margin:10px 0 23px}
+[data-showcase] #steps .moving{background:#ffffff18}
+.moving:before{content:'';position:absolute;inset:0;background:var(--green);transform-origin:left;animation:travel 6s linear forwards}
+@keyframes travel{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.moving:before{animation:none}}
+#steps.preview{display:none}
+#counter{letter-spacing:1px}
+#phase{letter-spacing:1px}
+.overview .step{margin-bottom:20px}
+.overview .note{padding:14px 16px}
+.results{width:100%;margin-top:19px;border-collapse:collapse;font-size:14px;color:#deebe6}
+.results th,.results td{padding:11px 0;text-align:left;white-space:nowrap;border-bottom:1px solid var(--rule)}
+.results thead th{padding:0 0 8px;color:#adbfba;font-size:12px;font-weight:400}
+.results td{font:13px var(--mono);color:#c3d6d3}
+.results th:last-child,.results td:last-child{text-align:right}
+.results th button{display:inline-flex;align-items:center;gap:4px;min-height:24px;font-weight:500}
+.results th button:hover{text-decoration:underline;text-underline-offset:3px}
+.results th svg{width:13px;height:13px;color:var(--muted)}
+.results td span{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-weight:bold}
+.results td span.warn{color:var(--gold)}
+.results td svg{width:16px;height:16px}
+.outcome{display:flex;align-items:flex-start;gap:8px;color:#bccecc;margin-top:12px;font-size:13px;line-height:1.45}
+.outcome svg{margin-top:2px;color:var(--gold);width:16px;height:16px}
+.bet{color:var(--green);font:600 .94em var(--mono)}
+#readers{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+#readers button{font-size:13px;color:var(--green);padding:7px 0;text-decoration:underline;text-underline-offset:4px}
+#flyproof{color:var(--lilac);display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:13px}
+#flyproof svg{width:14px;height:14px}
+[data-showcase] .core .label{font-weight:500}
+[data-showcase] .pair.review .note:last-child{border-color:#ffc17a85;color:var(--gold)}
+[data-showcase] #next span{opacity:.73;font:12px var(--mono)}
+[data-showcase] .overview #next svg{fill:currentColor;width:15px}
+[data-showcase] dialog .mini{line-height:1.5}
+[data-showcase] #map{height:clamp(380px,min(52vh,38vw),600px)}
+@media(min-width:821px) and (max-height:820px){
+ [data-showcase] main{padding-block:20px}
+ [data-showcase] header{height:66px}
+ [data-showcase] footer{height:58px}
+ [data-showcase] .panel{padding-block:21px}
+ [data-showcase] .scene{padding-top:12px}
+ [data-showcase] main{min-height:calc(100svh - 124px)}
+ [data-showcase] .overview .step{margin-bottom:13px}
+}
+@media(max-width:820px){
+ [data-showcase] header{padding-inline:4vw}
+ [data-showcase] #evidence span{display:inline;font-size:13px}
+ [data-showcase] #evidence svg{display:none}
+ [data-showcase] .controls{gap:9px}
+ [data-showcase] #map{height:clamp(224px,59vw,340px)}
+ .overview .step{margin-bottom:12px}
+ .overview .note{padding:10px 14px}
+ .overview .note strong{margin-top:5px}
+ [data-showcase] .action{margin-top:14px}
+ [data-showcase] .panel:not(.overview){padding-block:12px 15px}
+ [data-showcase] .pair .note{padding:9px 10px}
+ [data-showcase] .pair small{margin-top:4px}
+ [data-showcase] .field{margin:8px 0 6px}
+ [data-showcase] #steps{margin:5px 0 12px}
+ [data-showcase] #readers{margin-top:0}
+ [data-showcase] .detail{padding-block:8px}
+ [data-showcase] .panel:not(.overview) p{margin-bottom:10px}
+ .results{margin-top:15px}
+ .results th,.results td{padding:6px 0}
+ .outcome{margin-top:9px}
+ #manual{margin:3px 0 -7px}
+ [data-showcase] .node .label small{display:none}
+ [data-showcase] .node .label{padding-inline:6px}
+ [data-showcase] .node .label b{font-size:10px}
+ [data-showcase] .legend{display:none}
+}
+@media(max-width:420px){
+ [data-showcase] #evidence span{font-size:12px}
+ [data-showcase] .controls{gap:4px}
+ [data-showcase] .brand #mode{margin-left:0;letter-spacing:.3px;font-size:9px;padding:4px 6px}
+ [data-showcase] .panel{padding-inline:16px}
+ [data-showcase] .node .label b{display:block}
+ [data-showcase] .node .label{line-height:1.3}
+ [data-showcase] #counter,[data-showcase] #phase{font-size:10px;letter-spacing:.7px}
+ [data-showcase] .results thead th{font-size:11px}
+ [data-showcase] .results th button{font-size:13px}
+}
+@media(max-width:355px){
+ [data-showcase] .brand #mode{font-size:8px}
+ [data-showcase] .brand{gap:3px}
+ [data-showcase] .controls{gap:2px}
+ [data-showcase] #map{margin-bottom:15px}
+ [data-showcase] .panel h2{font-size:27px}
+}
 </style>
 </head>
 <body>
@@ -144,13 +245,14 @@ code{font:13px/1.6 var(--mono);color:var(--green)}
  <section class="scene" aria-label="Interactive memory network">
   <h1>The agent dies.<br><em>The knowledge lives on.</em></h1>
   <div id="map"><canvas id="art" aria-hidden="true"></canvas></div>
-  <div class="legend"><span><i style="color:var(--lilac)"></i>Agent</span><span><i style="color:var(--green)"></i>Memory</span><span><i style="color:var(--gold)"></i>GitHub issue</span></div>
+  <div class="legend"><span><i style="color:var(--lilac)"></i>Agent</span><span><i style="color:var(--green)"></i>Memory</span><span><i style="color:var(--gold)"></i>GitHub issue</span><button hidden id="flyproof">Built on Fly.io Sprites <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button></div>
  </section>
  <section class="panel" aria-label="Handoff controls">
-  <div class="step mini"><span id="counter"></span><span id="phase"></span></div>
+  <div class="step mini"><span id="counter"></span><span id="phase"></span><button id="tour" hidden></button></div>
   <div id="steps" class="dots" aria-hidden="true"></div>
   <div id="content" aria-live="polite"></div>
   <div class="action"><button id="back" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button id="next"></button></div>
+  <button id="manual" hidden></button>
  </section>
 </main>
 <footer><span class="mini"><i></i><span id="revision"></span></span><button class="icon" id="inspect">Inspect memory <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button></footer>
@@ -176,8 +278,10 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const names={llama32:'Llama 3.2',smollm2:'SmolLM2'};
 const defaults=()=>({step:0,q:'NOW',reader:'llama32',newQ:'LATER'});
 let state=defaults(), paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const showcase=document.documentElement.hasAttribute('data-showcase');
+let overview=showcase, playing=false, timer;
 const storageKey='mycelium-handoff-4-'+trace.mode;
-try{
+if(!showcase)try{
  const s=JSON.parse(localStorage.getItem(storageKey));
  if(s&&Number.isInteger(s.step)&&s.step>=0&&s.step<6&&Object.hasOwn(names,s.reader)
      &&Object.hasOwn(trace.cases,s.q)&&Object.hasOwn(trace.cases[s.q].readers[s.reader].changes,s.newQ))state=s;
@@ -286,7 +390,7 @@ function signals(c,paths,time,unit,reverse){
  c.globalCompositeOperation='source-over';
 }
 const nodes=[], art=$('art'),surface=art.getContext('2d'),texture=document.createElement('canvas');
-let paths=[],unit=1,frame=0,last=0,coords=[],tick=0,changeStart=-5000;
+let paths=[],unit=1,frame=0,last=0,coords=[],tick=0,changeStart=-5000,paintKey;
 function draw(now){
  if(!paused&&now-last<32){frame=requestAnimationFrame(draw);return}
  last=now;tick=now/1000;
@@ -310,6 +414,11 @@ function draw(now){
 function paint(){
  const d=Math.min(2,window.devicePixelRatio||1),w=art.clientWidth,h=art.clientHeight;
  if(!w||!h)return;
+ // The expensive canvas texture only depends on the network geometry and colours.
+ const key=JSON.stringify([d,w,h,art.offsetLeft,art.offsetTop,$('map').clientWidth,$('map').clientHeight,
+   coords.map(node=>node.slice(0,4))]);
+ if(key===paintKey){cancelAnimationFrame(frame);last=-100;draw(performance.now());return}
+ paintKey=key;
  art.width=texture.width=Math.round(w*d);art.height=texture.height=Math.round(h*d);
  const c=texture.getContext('2d');c.scale(d,d);
  const map=$('map'),mw=map.clientWidth,mh=map.clientHeight;
@@ -318,13 +427,20 @@ function paint(){
  paths=colony(c,w,h,pts,unit);cancelAnimationFrame(frame);last=-100;draw(performance.now());
 }
 function network(){
- const {step,q}=state,{info,name}=selected(),agent=step===2?'Offline':step<2?'Qwen 2.5':name;
- const specs=[
+ const {step,q}=state,{c,r,info,name}=selected(),agent=step===2?'Offline':step<2?'Qwen 2.5':name;
+ const flagged=step>=4||(step===3&&r.status==='review');
+ const specs=overview?[
+  [.49,.455,mint,true,'core','Shared memory','Memory'],
+  [.161,.225,purple,true,'cpu','Llama 3.2','Llama response'],
+  [.8,.18,mint,true,'flag',q,'Priority'],
+  [.188,.716,purple,true,'cpu','SmolLM2','SmolLM2 response'],
+  [.786,.69,gold,true,'issue','#215','New issue']
+ ]:[
   [.49,.455,mint,true,'core','Shared memory','Memory'],
   [.161,.225,step===2?dim:purple,step!==2,step===2?'off':'cpu',agent,'Agent'],
   [.8,.18,mint,step>0,'flag',step===0?'Priority':info.priority,'Priority'],
   [.205,.716,gold,true,'issue','#184','Training issue'],
-  [.786,.69,step>=4?red:step>=3?gold:dim,step>=3,step>=4?'alert':'issue','#215','New issue']
+  [.786,.69,flagged?red:step>=3?gold:dim,step>=3,flagged?'alert':'issue','#215','New issue']
  ];
  coords=specs;
  specs.forEach(([x,y,color,on,k,title,role],i)=>{
@@ -333,8 +449,10 @@ function network(){
     b.className='node'+(i===0?' core':'')+(on?'':' asleep');
     b.style.cssText='left:'+x*100+'%;top:'+y*100+'%;--accent:'+color+';color:'+color;
     b.setAttribute('aria-label','Inspect '+role+' · '+title);
-    const suffix=i===4&&step>=4?'Review':i===4&&step<3?'Waiting':i===1&&step!==2?(step<2?'Writer':'Reader'):'';
-    b.innerHTML='<span class="orb">'+svg(k)+'</span><span class="label">'+title+(suffix?' <small> · '+suffix+'</small>':'')+'</span>';
+    const suffix=overview?'':i===4&&flagged?'Review':i===4&&step<3?'Waiting':i===1&&step!==2?(step<2?'Writer':'Reader'):'';
+    const response=overview&&(i===1||i===3)?c.readers[i===1?'llama32':'smollm2']:null;
+    const result=response?' <b style="color:'+(response.status==='matched'?mint:gold)+'">'+response.shared.queue+'</b>':'';
+    b.innerHTML='<span class="orb">'+svg(k)+'</span><span class="label">'+title+result+(suffix?' <small> · '+suffix+'</small>':'')+'</span>';
  });
  paint();
 }
@@ -346,19 +464,58 @@ function choices(field,options,label){
  options.map(([key,text])=>'<button data-field="'+field+'" data-key="'+key+'" aria-pressed="'+(state[field]===key)+'">'+text+'</button>').join('')+'</div>';
 }
 const priorities=['NOW','NEXT','LATER'].map(key=>[key,key[0]+key.slice(1).toLowerCase()]);
+function comparison(c){
+ const rows=Object.entries(names).map(([id,name])=>{
+    const r=c.readers[id], match=r.status==='matched';
+    return '<tr><th scope="row"><button data-reader="'+id+'" aria-label="Inspect '+name+'">'+name+svg('arrow')+'</button></th>'+
+      '<td>'+r.cold.queue+'</td><td><span class="'+(match?'':'warn')+'">'+r.shared.queue+svg(match?'check':'alert')+'</span></td></tr>';
+ }).join('');
+ const missed=Object.keys(names).filter(k=>c.readers[k].status!=='matched');
+ const reason=missed.length?names[missed[0]]+' disagreed with the saved rule. Mycelium flagged the decision for review.':'Both readers followed the saved priority and Qwen’s first check.';
+ return '<table class="results"><thead><tr><th scope="col">Reader</th><th scope="col">Alone</th><th scope="col">With memory</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<div class="outcome">'+(missed.length?svg('alert'):svg('check'))+'<span>'+reason+'</span></div>';
+}
+function renderOverview(c){
+ const split=c.readers.llama32.shared.queue!==c.readers.smollm2.shared.queue;
+ $('counter').textContent='Recorded locally';
+ $('phase').textContent='Fictional issue';
+ $('revision').textContent='SQLite · Revision '+c.saved.rev;
+ $('content').innerHTML=title(split?'One note. Two answers.':'Two readers agree.',
+   'You marked duplicate charges <b class="bet">'+state.q+'</b>. Qwen left a note and exited. Two new models took the same case.')+
+   issue(trace.followup)+comparison(c);
+ $('manual').innerHTML='Explore step by step '+svg('arrow');
+ $('next').className='';
+ $('next').innerHTML=svg('play')+' Play the handoff <span>36s</span>';
+ network();
+}
 function render(){
+ clearTimeout(timer);
  const {step,q,newQ}=state,{c,r,info,name}=selected();
- try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
+ if(!showcase)try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
  $('mode').textContent=trace.mode==='scripted'?'Scripted demo':'Model replay';
+ $('manual').hidden=!overview;
+ $('tour').hidden=!showcase||overview;
+ $('flyproof').hidden=!showcase;
+ $('phase').hidden=showcase&&!overview;
+ $('steps').classList.toggle('preview',overview);
+ document.querySelector('.panel').classList.toggle('overview',overview);
+ $('back').hidden=overview||(!showcase&&!step);
+ if(showcase){
+   $('restart').title='Back to overview';
+   $('restart').setAttribute('aria-label','Back to overview');
+   if(overview){$('steps').replaceChildren();renderOverview(c);return}
+   $('tour').innerHTML=playing?svg('pause')+' Pause tour':svg('play')+' Play tour';
+   if(playing)timer=setTimeout(()=>navigate(step===5?-1:step+1),6000);
+ }
  $('counter').textContent='Step 0'+(step+1)+' / 06';
  $('phase').textContent=labels[step];
  $('steps').innerHTML=labels.map((_,i)=>'<i class="'+(i<=step?'filled':'')+'"></i>').join('');
  $('revision').textContent=step===0?'SQLite · Awaiting input':'SQLite · Revision '+info.rev;
- $('back').hidden=!step;
+ if(playing)$('steps').children[step].classList.add('moving');
  let html='',cta='',key='arrow';
  switch(step){
  case 0:
-  html=title('Teach the agent','You set the priority. Qwen leaves a note for the next agent to find.')+issue(trace.example,true)+choices('q',priorities,'How urgent are duplicate charges?');
+  html=title('Teach the agent',showcase?'Choose a recorded priority. Qwen leaves a note for the next agent.':'You set the priority. Qwen leaves a note for the next agent to find.')+issue(trace.example,true)+choices('q',priorities,'How urgent are duplicate charges?');
   cta='Save to memory';break;
  case 1:
   html=title('Memory saved','Qwen wrote this note to SQLite. End its session to see what the next agent can recover.')+
@@ -370,9 +527,10 @@ function render(){
    choices('reader',Object.entries(names),'Who takes over?');
   cta='Start '+name;break;
  case 3:
-  html=title('A fresh reader',name+' found the priority through two links. Compare its two answers for issue #215.')+
-    '<div class="pair">'+[['Without memory',r.cold],['With memory',r.shared]].map(([label,answer])=>'<div class="note"><div class="mini">'+label+'</div><strong>'+answer.queue+'</strong><small>'+answer.check+'</small></div>').join('')+'</div>'+
+  html=title('A fresh reader',name+' received the saved priority through two links. Compare its answers for issue #215.')+
+    '<div class="pair '+r.status+'">'+[['Without memory',r.cold],['With memory',r.shared]].map(([label,answer])=>'<div class="note"><div class="mini">'+label+'</div><strong>'+answer.queue+'</strong><small>'+answer.check+'</small></div>').join('')+'</div>'+
     line('Saved priority · '+q,r.status==='matched'?'Matched':'Review needed',r.status!=='matched')+
+    (showcase?'<div id="readers"><button data-reader="'+state.reader+'">Inspect reply</button><button data-field="reader" data-key="'+(state.reader==='llama32'?'smollm2':'llama32')+'">Try '+(state.reader==='llama32'?'SmolLM2':'Llama 3.2')+' →</button></div>':'')+
     choices('newQ',priorities.filter(([k])=>k!==q),'Change the priority to test a correction');
   cta='Change to '+newQ;break;
  case 4:
@@ -382,7 +540,7 @@ function render(){
  case 5:
   html=title('The knowledge lives on.','Undo restored your priority in a new revision. The earlier decision still points to the original evidence.')+
    '<div class="note">'+line('Restored priority',info.priority)+line('Revision history',c.saved.rev+' → '+(info.rev-1)+' → '+info.rev)+line('#215 · Renewal','Review',true)+line('#216 · Docs','Unchanged')+'</div>';
-  cta='Try another handoff';key='reset';break;
+  cta=showcase?'Compare readers':'Try another handoff';key=showcase?'arrow':'reset';break;
  }
  $('content').innerHTML=html;
  $('next').innerHTML=cta+svg(key);
@@ -390,44 +548,88 @@ function render(){
  network();
 }
 function navigate(step){
- if(step===0&&state.step===5)state=defaults();
+ if(showcase){
+   overview=step<0;
+   if(overview){playing=false;step=0}
+ }else if(step===0&&state.step===5)state=defaults();
  changeStart=step>=4&&!paused?performance.now():-5000;
  state.step=step;render();
- if(innerWidth<=820&&$('map').getBoundingClientRect().bottom<65)$('map').scrollIntoView({block:'start'});
+ if(innerWidth<=820){
+   if($('map').getBoundingClientRect().bottom<65)$('map').scrollIntoView({block:'start'});
+   if(showcase&&$('next').getBoundingClientRect().bottom>innerHeight)
+     document.querySelector('.panel').scrollIntoView({block:'nearest'});
+ }
 }
-$('next').onclick=()=>navigate((state.step+1)%6);
-$('back').onclick=()=>navigate(Math.max(0,state.step-1));
-$('restart').onclick=()=>{state=defaults();navigate(0)};
+function pauseTour(){
+ if(playing){
+   playing=false;clearTimeout(timer);
+   $('tour').innerHTML=svg('play')+' Play tour';
+   $('steps').children[state.step].classList.remove('moving');
+ }
+}
+$('tour').onclick=()=>{playing=!playing;render()};
+$('manual').onclick=()=>navigate(0);
+$('next').onclick=()=>{
+ if(overview){playing=true;navigate(0);return}
+ playing=false;
+ navigate(state.step===5?(showcase?-1:0):state.step+1);
+};
+$('back').onclick=()=>{playing=false;navigate(state.step-1)};
+$('restart').onclick=()=>{state=defaults();playing=false;navigate(showcase?-1:0)};
 $('content').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.reader){inspectReply(b.dataset.reader);return}
+ playing=false;
  const {field,key}=b.dataset;
  state[field]=key;
  if(field==='q')state.newQ=key==='LATER'?'NOW':'LATER';
- render();$('content').querySelector('[data-key="'+key+'"]').focus({preventScroll:true});
+ render();
+ // The reader toggle now offers the other reader, so its key has changed.
+ const target=field==='reader'&&state.step===3?'#readers [data-field="reader"]':'[data-key="'+key+'"]';
+ $('content').querySelector(target).focus({preventScroll:true});
 };
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTour()});
 function show(section,heading,body){
+ pauseTour();
  $('section').textContent=section;$('modalHeading').textContent=heading;$('bodytext').innerHTML=body;
- $('modal').showModal();
+ $('modal').showModal();$('modal').scrollTop=0;
+}
+function inspectReply(reader){
+ const {c}=selected(),r=c.readers[reader];
+ show('Recorded locally · #215',names[reader],
+  '<p>Both calls used the same fictional issue. Only the second received the owner’s priority and Qwen’s note. Each reply shows a priority and a first check.</p>'+
+  '<div class="note">'+line('Alone',r.cold.queue+' · '+r.cold.check)+line('With memory',r.shared.queue+' · '+r.shared.check)+
+  line('Saved rule',c.saved.priority+' · '+c.note.check)+line('Decision',r.status==='matched'?'Matched':'Review',r.status!=='matched')+'</div>'+
+  '<p>Qwen’s note</p><div class="note">“'+esc(c.note.memo)+'”</div>'+
+  '<p>Memory path</p><code>'+r.path.map(esc).join(' → ')+'</code>');
 }
 function inspect(i){
+ if(overview&&(i===1||i===3)){inspectReply(i===1?'llama32':'smollm2');return}
  const {step,q}=state,{c,r,info,name}=selected();
  const content=[
   ['Shared memory','SQLite stores owner settings and agent notes separately. The engine rebuilds the network from a history of changes.',
-  step===0?line('New priority','Unsaved'):line('Revision',info.rev)+line('Billing priority',info.priority)+line('Earlier decisions flagged',info.stale.length)+
+  step===0&&!overview?line('New priority','Unsaved'):line('Revision',info.rev)+line('Billing priority',info.priority)+line('Earlier decisions flagged',info.stale.length)+
     '<div class="note">'+esc(c.note.memo)+'</div>'],
   [step===2?'No active agent':step<2?'Qwen 2.5':name,step===2?'The writer has exited. The next reader will open the same database with an empty chat.':step<2?'The writer suggests a first check. Only the owner sets priority.':'The reader gets one issue and its relevant memory. It never sees the previous agent’s conversation.',
    line('Session',step===2?'Ended':step<2?'Writer':'Reader')],
-  ['Owner priority','This rule applies to the billing/duplicate label. A writer can leave advice but cannot edit the rule.',line(step?'Current':'Proposed',step?info.priority:q)],
+  ['Owner priority','This rule applies to the billing/duplicate label. A writer can leave advice but cannot edit the rule.',line(step||overview?'Current':'Proposed',step?info.priority:q)],
   ['Issue #184','This fictional example supplies the writer’s context.',issue(trace.example,true)],
-  ['Issue #215',step<3?'A fictional follow-up issue. Its label differs from the original billing issue.':'The first link is confirmed. Two independent sample records support the second link.',issue(trace.followup,true)+(step<3?'':'<p><code>'+r.path.map(esc).join(' → ')+'</code></p>'+line('Current priority',info.priority)+line('Original answer',r.shared.queue)+line('Decision',info.stale.length?'Review':r.status,!!info.stale.length))]
+  ['Issue #215',step<3&&!overview?'A fictional follow-up issue. Its label differs from the original billing issue.':'The first link is confirmed. Two independent sample records support the second link.',issue(trace.followup,true)+(overview?comparison(c):step<3?'':'<p><code>'+r.path.map(esc).join(' → ')+'</code></p>'+line('Current priority',info.priority)+line('Original answer',r.shared.queue)+line('Decision',info.stale.length?'Review':r.status,!!info.stale.length||r.status==='review'))]
  ][i];
  show('Inside the network',content[0],'<p>'+content[1]+'</p>'+content[2]);
 }
 $('inspect').onclick=()=>inspect(0);
+$('flyproof').onclick=()=>$('evidence').click();
+$('bodytext').onclick=e=>{
+ const b=e.target.closest('[data-reader]');
+ if(b){$('modal').close();inspectReply(b.dataset.reader)}
+};
 $('evidence').onclick=()=>show('Fly.io Sprites · Run evidence','What ran for real?',
  '<p>'+(trace.mode==='scripted'?'This offline walkthrough uses fictional GitHub issues, scripted model replies and snapshots from the SQLite engine.':'This offline replay uses fictional GitHub issues and responses generated by the three local CPU models.')+' Clicking through selects saved states. It never starts or kills software.</p>'+
  '<div class="note"><div class="mini">Separate Fly.io Sprite run</div><strong>31 December 2026</strong><small>The Sprites GitHub connector fetched Kubernetes issues. Qwen 2.5 wrote notes to SQLite on the Sprite’s disk. After a cold stop the file had the same SHA-256 hash. SmolLM2 and Llama 3.2 opened it in fresh sessions.</small>'+
- line('GitHub connector','Read only')+line('Held-out issues','3')+line('Matches without memory','3 / 6')+line('Matches with memory','5 / 6')+'</div>'+
+ line('GitHub connector','Read only')+line('Held-out issues','3')+line('SQLite before / after','Identical SHA-256')+
+ line('SmolLM2 · alone → shared','2 / 3 → 3 / 3')+line('Llama · alone → shared','1 / 3 → 2 / 3')+
+ line('Total priority matches','3 / 6 → 5 / 6')+'</div>'+
  '<p>Both readers changed their answer on the same bug. The sample is too small to claim a general improvement. Qwen also chose the same first check for every label.</p>');
 $('close').onclick=()=>$('modal').close();
 $('modal').onclick=e=>{if(e.target===$('modal')){

@@ -22,6 +22,10 @@ python3 -m mycelium.living --models --output private/model-replay.html
 
 The embedded data in [living.html](mycelium/living.html) must match the scripted generator. After editing a fixture, regenerate to a fresh path, review the output and copy the scripted HTML back. Never commit a personal replay. For a live source of GitHub issues use [the separate Sprite experiment](SPRITES.md).
 
+## Watch the recorded comparison
+
+The [one-file demo](SHOWCASE.md) opens on both readers’ answers and includes a 36-second guided replay. It uses a reviewed local recording of the fictional issues. Its controls work offline and reset on reload. The **Fly.io run** panel describes the separate live Kubernetes experiment.
+
 ## Replay a handoff or run it on a Sprite
 
 Follow [the three-model walkthrough](SPRITES.md) for a local replay or a private Fly.io Sprite with the GitHub connector. The live path reads public Kubernetes issues, persists the writer’s notes across a cold stop and compares two readers with and without memory. The offline dashboard includes disagreements and the effect of correcting a priority. The host guard requires the Free plan and a private Sprite with an active $1 monthly limit before work.

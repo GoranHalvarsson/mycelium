@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-showcase>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mycelium · Live handoff</title>
+<style>
+/*THEME*/
+.controls a{color:var(--lilac);text-decoration:none;font-size:14px}
+.controls a:hover{text-decoration:underline}
+#inspect{padding:0 6px}
+#live{color:var(--green)}
+#source{color:var(--lilac)}
+#counter{color:var(--green);display:flex;gap:7px;align-items:center}
+#counter:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 11px #92ffccaa}
+.panel{min-width:0;overflow-wrap:anywhere}
+.panel h2{margin-top:22px}
+#next{width:100%;margin-top:20px}
+#next:disabled{opacity:.78;cursor:progress}
+.note strong{font-size:16px}
+.note .mini{flex-wrap:wrap}
+.note .mini a{color:inherit;text-underline-offset:3px}
+#more{display:flex;justify-content:center;gap:8px;margin-top:12px}
+#more button,.link{font-size:14px;color:var(--green);min-height:32px;text-decoration:underline;text-underline-offset:4px}
+#more:empty,#err:empty{display:none}
+#err{font-size:14px;color:var(--gold);margin:12px 0}
+summary{cursor:pointer;font-size:14px;color:var(--green);margin-top:16px}
+details small{color:var(--muted);display:block;margin-top:10px}
+#livebody .results td{font-size:12px}
+#livebody .results td small{display:block;color:var(--muted)}
+#livebody .results td:last-child{font-weight:bold;color:var(--green)}
+#livebody .results td.warn{color:var(--gold)}
+.note strong,.label{overflow-wrap:anywhere}
+.wait{height:3px;margin:18px 0 8px;background:linear-gradient(90deg,transparent 0%,var(--green) 50%,transparent 100%);background-size:50% 100%;background-repeat:no-repeat;animation:flow 1.7s ease-in-out infinite alternate}
+@keyframes flow{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.wait{animation:none}}
+@media(max-width:820px){.controls a{font-size:12px}.panel h2{margin-top:14px}#next{margin-top:14px}#livebody .note{padding:11px 13px}.brand #mode{white-space:nowrap}#livebody .field{margin-top:14px}footer{gap:4px}}
+@media(max-width:380px){.brand svg{display:none}#counter,#source{font-size:9px!important;letter-spacing:.5px}.controls a{font-size:11px}}
+</style>
+<body>
+<header>
+ <!--BRAND-->
+ <div class="controls">
+  <a id="replay" hidden href="/replay" target="_blank" rel="noopener">Replay ↗︎</a>
+  <button id="restart" class="icon" title="New handoff" aria-label="New handoff" hidden></button>
+  <button id="motion" class="round icon"></button>
+ </div>
+</header>
+<main>
+ <!--SCENE-->
+ <section class="panel" aria-label="Live handoff">
+  <div class="mini step"><span id="counter">Connecting</span><span id="source"></span></div>
+  <div id="livebody" aria-live="polite"></div>
+  <div id="err" role="alert"></div>
+  <button id="next" disabled>Opening session…</button>
+  <div id="more"></div>
+ </section>
+</main>
+<footer><span class="mini"><i></i><span id="revision">Private session</span></span><button class="icon" id="inspect">Inspect memory ↗︎</button></footer>
+<dialog id="modal" aria-labelledby="modalHeading"><div class="line"><span class="mini">Run details</span><button class="icon round" id="close" aria-label="Close">✕</button></div><h2 id="modalHeading">Memory on disk</h2><div id="bodytext"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+/*ICONS*/
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state={step:0};
+/*CANVAS*/
+const choices={topic:{'kind/bug':'Bugs','sig/api-machinery':'API','lifecycle/frozen':'Frozen'},
+ priority:{NOW:'Now',NEXT:'Next',LATER:'Later'},reader:names};
+const pick={topic:'kind/bug',priority:'NOW',reader:'llama32',newQ:'LATER'};
+let session={view:{}},task=null,poll,waiting=false;
+const title=(a,b)=>'<h2>'+esc(a)+'</h2><p>'+esc(b)+'</p>';
+const line=(a,b)=>'<div class="detail"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>';
+const issue=(item)=>'<div class="note"><div class="mini">'+svg('issue')+
+ '<a target="_blank" rel="noopener noreferrer" href="https://github.com/kubernetes/kubernetes/issues/'+Number(item.number)+'">kubernetes / #'+Number(item.number)+' ↗︎</a></div><strong>'+esc(item.title)+'</strong></div>';
+function choose(key,prompt,exclude){
+ const options=Object.entries(choices[key]||choices.priority).filter(([k])=>k!==exclude);
+ return '<div class="field">'+prompt+'</div><div class="choice" role="group" aria-label="'+prompt+'">'+options.map(([k,label])=>
+   '<button data-choice="'+key+'" data-value="'+k+'" aria-pressed="'+(pick[key]===k)+'">'+label+'</button>').join('')+'</div>';
+}
+function inspect(){
+ const v=session.view;
+ $('bodytext').innerHTML='<p>'+(session.source==='archive'?'Local CPU inference using archived Kubernetes issues.':'Fly.io Sprite · GitHub connector · Read-only access to public Kubernetes issues.')+'</p>'+
+   (v.note?issue(v.example)+'<p>Qwen 2.5 wrote “'+esc(v.note.memo)+'”</p>'+issue(v.issue)+
+   '<p>Issue #'+Number(v.issue.number)+' → '+esc(v.topic)+' → '+esc(v.current)+'</p>'+
+   line('First check',v.note.check)+line('Writer',session.active?'Running':'Exited')+
+   line('SQLite revision',v.rev)+line('Stale decisions',v.stale)+
+   '<p>File checksum after Qwen wrote the note</p><code>'+esc(v.written)+'</code>'+
+   Object.entries(v.results).map(([id,r])=>'<p>'+names[id]+' reopened a verified SQLite snapshot</p><code>'+esc(r.reopened)+'</code>').join('')+
+   '<p>Each reader adds its own decision to the ledger. Later file checksums include these decisions.</p>':
+   '<p>Choose one label and give it a priority. Qwen writes advice for the next issue. Only you can change the priority.</p>')+
+   '<p>One model runs at a time. This demo allows twelve writer attempts and twenty-four reader attempts per UTC day. Qwen stops automatically after one minute.</p>';
+ $('modal').showModal();$('modal').scrollTop=0;
+}
+function network(v,active,ready){
+ const ids=Object.keys(v.results||{}),latest=ids.at(-1), flagged=v.stale||ids.some(i=>v.results[i].status==='review');
+ const who=active||!v.note?'Qwen 2.5':latest?names[latest]:'Offline';
+ coords=[[.49,.455,mint,true,'core','Shared memory'],
+ [.161,.225,active||latest||!v.note?purple:dim,!!active||!!latest||!v.note,who==='Offline'?'off':'cpu',who],
+ [.8,.18,mint,true,'flag',v.current||pick.priority],
+ [.19,.716,gold,true,'issue',v.example?'#'+v.example.number:'GitHub'],
+ [.786,.69,flagged?red:ready?gold:dim,!!ready,flagged?'alert':'issue',v.issue?'#'+v.issue.number:'New issue']];
+ coords.forEach(([x,y,color,on,k,text],i)=>{
+    let b=nodes[i];
+    if(!b){b=document.createElement('button');$('map').append(b);nodes.push(b);b.onclick=inspect}
+    b.className='node'+(i===0?' core':'')+(on?'':' asleep');
+    b.style.cssText='left:'+x*100+'%;top:'+y*100+'%;--accent:'+color+';color:'+color;
+    b.setAttribute('aria-label','Inspect '+text);
+    b.innerHTML='<span class="orb">'+svg(k)+'</span><span class="label">'+esc(text)+'</span>';
+ });
+ paint();
+}
+function results(v){
+ const cell=r=>esc(r.queue)+'<small>'+esc(r.check)+'</small>';
+ const rows=Object.entries(v.results).map(([key,r])=>'<tr><th scope="row">'+names[key]+'</th><td>'+cell(r.cold)+'</td>'+
+  '<td class="'+(r.status==='matched'?'':'warn')+'">'+cell(r.shared)+'</td></tr>');
+ return '<table class="results"><thead><tr><th>Reader</th><th>Alone</th><th>With memory</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
+ Object.entries(v.results).map(([id,r])=>line(names[id]+' · '+v.priority+' / '+v.note.check,r.status==='matched'?'Matched':'Review')).join('');
+}
+function render(){
+ clearTimeout(poll);
+ const {view:v,active,progress,source,error}=session,local=source==='archive';
+ const ids=Object.keys(v.results||{}),other=Object.keys(names).find(k=>!ids.includes(k));
+ state.step=ids.length?3:active?1:v.note?2:0;
+ $('mode').textContent=local?'Local CPU':'Live mode';
+ $('source').textContent=local?'Archived issues':'Fly.io Sprites';
+ $('revision').textContent=v.rev?'SQLite · Revision '+v.rev:'Private session';
+ $('replay').hidden=!session.replay;
+ $('restart').hidden=!v.note||!!progress;
+ $('err').textContent=error||'';
+ $('next').disabled=!!progress;
+ $('next').className='';
+ let content='',cta='',extra='',counter='';
+ if(progress){
+   counter='In progress';
+   content=title(progress,'You can inspect the network while the agent works. The result will appear here.')+'<div class="wait"></div>';
+   cta='Running…';
+ }else if(!v.note){
+   counter='01 / Teach';
+   content=title('What matters to you?',(local?'Use two archived Kubernetes issues.':'Read two open Kubernetes issues through the GitHub connector.')+' Qwen will study the first. A different model will triage the second.')+
+    '<div class="note"><div class="mini">'+svg('issue')+' Kubernetes / Kubernetes</div><small>'+(local?'Archive · real CPU inference':'Public issues · read only')+'</small></div>'+
+    choose('topic','Which issues should we follow?')+choose('priority','Where should they go?');
+   cta=local?'Run Qwen locally':'Fetch issues & run Qwen';task=['write',{topic:pick.topic,priority:pick.priority}];
+ }else if(active){
+   counter='02 / Saved';
+   content=title('Qwen left a note.','End the writer process. Its note and your priority will stay on disk.')+issue(v.example)+
+     '<div class="note"><div class="mini">Qwen 2.5 · '+esc(v.note.check)+'</div><strong>“'+esc(v.note.memo)+'”</strong><small>Auto-stop after 60 seconds</small></div>'+line(v.topic,v.priority);
+   cta='End Qwen’s session';task=['stop'];$('next').className='stop';
+ }else if(!ids.length){
+   counter='03 / Replace';
+   content=title('Qwen has exited.','A fresh model gets this second issue twice. First on its own, then with your saved priority and Qwen’s note.')+
+    issue(v.issue)+line(v.topic,v.priority)+choose('reader','Who takes over?');
+   cta='Run '+names[pick.reader];task=['read',pick.reader];
+ }else{
+   counter=v.change?'05 / History':'04 / Compare';
+   const disagree=ids.some(i=>v.results[i].status==='review');
+   content=title(v.change?(v.restored?'Priority restored.':'Evidence changed.'):disagree?'Review the answer.':'Memory recovered.',
+     v.change?'Earlier decisions still refer to the original evidence.':disagree?'A reader disagreed with the saved priority or first check. The original answer stays visible.':'The reader recovered the priority and first check. Compare the two calls below.')+
+     issue(v.issue)+results(v);
+   if(v.change){
+     content+=line('Current priority',v.current)+line('Stale decisions',v.stale);
+     cta=v.restored?'New handoff':'Undo correction';task=v.restored?['reset']:['undo'];
+   }else{
+     if(pick.newQ===v.priority)pick.newQ=v.priority==='LATER'?'NOW':'LATER';
+     content+=choose('newQ','Test a correction',v.priority);
+     if(other){
+       cta='Compare with '+names[other];task=['read',other];
+       extra='<button id="correct">Change priority to '+pick.newQ+'</button>';
+     }else{cta='Change priority to '+pick.newQ;task=['correct',pick.newQ]}
+   }
+ }
+ $('counter').textContent=counter;
+ $('livebody').innerHTML=content;
+ $('next').textContent=cta;
+ $('more').innerHTML=extra;
+ if($('correct'))$('correct').onclick=()=>request('correct',pick.newQ);
+ network(v,active,ids.length||v.note&&!active);
+ if(progress||active)poll=setTimeout(()=>request(),progress?1200:5000);
+}
+async function request(action,arg=null){
+ if(waiting)return;
+ clearTimeout(poll);waiting=true;
+ $('next').disabled=true;
+ try{
+   let warning;
+   if(action){
+     const result=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json','X-Mycelium':'handoff'},
+       body:JSON.stringify({action,arg,version:session.view.version||null})});
+     if(!result.ok)warning=(await result.json()).error||'Request refused. Refresh the page.';
+   }
+   const response=await fetch('/state',{cache:'no-store',headers:{'X-Mycelium':'handoff'}});
+   if(!response.ok)throw Error();
+   const fresh=await response.json();
+   if(warning)fresh.error=warning;
+   const unchanged=!action&&JSON.stringify(fresh)===JSON.stringify(session);
+   session=fresh;
+   if(unchanged&&(fresh.progress||fresh.active)){
+     $('next').disabled=!!fresh.progress;
+     poll=setTimeout(()=>request(),fresh.progress?1200:5000);
+   }else render();
+ }catch{
+   $('err').textContent='Connection interrupted. Check the current state before continuing.';
+   $('next').textContent='Reconnect';$('next').disabled=false;task=[];
+ }finally{waiting=false}
+}
+$('livebody').onclick=e=>{
+ const b=e.target.closest('button[data-choice]');if(!b||waiting)return;
+ const {choice,value}=b.dataset;pick[choice]=value;render();
+ $('livebody').querySelector('[data-value="'+value+'"]').focus({preventScroll:true});
+};
+$('restart').innerHTML=svg('reset')+'<span>New handoff</span>';
+$('restart').onclick=()=>request('reset');
+$('next').onclick=()=>request(...task);
+$('inspect').onclick=inspect;
+$('close').onclick=()=>$('modal').close();
+function motion(){
+ $('motion').setAttribute('aria-label',paused?'Play animation':'Pause animation');
+ $('motion').innerHTML=svg(paused?'play':'pause');
+}
+$('motion').onclick=()=>{paused=!paused;motion();cancelAnimationFrame(frame);if(!paused)draw(performance.now())};
+motion();network({},false,false);
+new ResizeObserver(()=>paint()).observe($('map'));
+request();
+</script>
+</body>
+</html>
