@@ -1,5 +1,7 @@
 ![Mycelium runs on Fly.io Sprites. The agent dies. The knowledge lives on. Qwen leaves a note on disk, a Sprite stops, and Llama reads it in a new session.](docs/handoff.gif)
 
+**[Try it live on Fly.io](https://mycel-05-64gy.sprites.app/) · [Watch the 36-second demo](https://mycelium-handoff.vigilantbeetle512.chatgpt.site/)**
+
 **Mycelium is a personal GitHub triage agent built on [Fly.io Sprites](SPRITES.md).** It remembers your priorities when you switch models.
 
 The **Sprites GitHub connector** reads issues. Qwen leaves a note on the Sprite’s persistent disk. We stopped the Sprite cold, then started SmolLM2 and Llama. Both picked up the note without seeing Qwen’s chat.
