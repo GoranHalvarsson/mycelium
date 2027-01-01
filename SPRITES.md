@@ -11,7 +11,7 @@ Three local models take turns using one SQLite file. The writer suggests a first
 
 ## Local trial first
 
-Use Python 3.10+ and the pinned CPU assets from [the README](README.md). Run from the repository root in Bash. If the standard model cache is present, skip the download. Each model starts a separate local llama.cpp server and exits after its stage. No hosted inference API is used.
+Use Python 3.10+ and the pinned CPU assets from [the developer guide](GUIDE.md#enable-real-agents). Run from the repository root in Bash. If the standard model cache is present, skip the download. Each model starts a separate local llama.cpp server and exits after its stage. No hosted inference API is used.
 
 ```bash
 set -eu
