@@ -1,24 +1,98 @@
+> **What if you could switch from ChatGPT to Claude, from Claude to Qwen, or to an AI that hasn't even been invented yet, without losing everything you've taught your assistant?**
+
 ![Mycelium runs on Fly.io Sprites. The agent dies. The knowledge lives on. Qwen leaves a note on disk, a Sprite stops, and Llama reads it in a new session.](docs/handoff.gif)
 
 **[Try it live on Fly.io](https://mycel-05-64gy.sprites.app/) · [Watch the 36-second demo](https://mycelium-handoff.vigilantbeetle512.chatgpt.site/)**
 
-**Mycelium is a personal GitHub triage agent built on [Fly.io Sprites](SPRITES.md).** It remembers your priorities when you switch models.
+**Mycelium is a personal GitHub agent that remembers your priorities when you switch AI models.** It runs on [Fly.io Sprites](SPRITES.md) and reads real bug reports through the Sprites GitHub connector.
 
-The **Sprites GitHub connector** reads issues. Qwen leaves a note on the Sprite’s persistent disk. We stopped the Sprite cold, then started SmolLM2 and Llama. Both picked up the note without seeing Qwen’s chat.
+## Why does this matter?
 
-[Run on Fly.io](SPRITES.md) · [Try the offline demo](#try-the-demo) · [See the results](#what-survived-a-cold-stop) · [Developer guide](GUIDE.md)
+You might spend months teaching an assistant how you work, then find a better model tomorrow. You should be able to take that knowledge with you.
+
+Say you tell your assistant, **“Bugs come first.”** Mycelium saves your rule alongside a note from that assistant. The next assistant can use both on a new problem without seeing the old conversation. You can check its answer and change the rule yourself.
+
+Today you can try this with **Qwen, SmolLM2 and Llama**. ChatGPT and Claude are examples of the broader idea. The demo uses its own saved notes and leaves your chats untouched.
+
+[Try the demo](#try-the-demo) · [See the results](#what-survived-a-cold-stop) · [Developer guide](GUIDE.md)
 
 ## Try the demo
 
-[Prepare the two demo options](LAUNCH.md) to let visitors **Watch the demo** in 36 seconds or **Try it live** on Fly.io. The interactive replay can run independently even when the Sprite is offline.
+[Open Live Mode](https://mycel-05-64gy.sprites.app/) in a new tab. Allow a few minutes. No sign-in or installation is required. If the demo is busy, [watch the 36-second replay](https://mycelium-handoff.vigilantbeetle512.chatgpt.site/) for a separate, recorded example.
 
-[Run Live Mode on a private Fly.io Sprite](LIVE.md) to fetch open issues through the GitHub connector, end Qwen’s process and compare two new readers against the same saved rule.
+These screenshots follow one live run on Fly.io. Your bug reports and answers may differ.
 
-On GitHub, select [living.html](mycelium/living.html) → **Download raw file**. Open it in your browser. The demo works offline with no install, account or API key.
+### 1. Tell Qwen what matters
 
-**Would you treat a duplicate charge as urgent?** Set the priority, end Qwen’s session, then give Llama or SmolLM2 a new issue called *Two receipts for one renewal*. Click the new issue to see how it found your rule. Change your mind and watch which decision needs a second look.
+Select **Bugs** and **Now**, then click **Fetch issues & run Qwen**.
 
-The walkthrough uses fictional issues, scripted model replies and snapshots from the SQLite engine. For real model replies, [use the recorded demo guide](SHOWCASE.md) or [record a new run locally](GUIDE.md#run-the-interactive-handoff).
+Mycelium finds two open bug reports on GitHub. Qwen reads the first and leaves a note about what to check. The second report is saved for the next assistant. Nothing is posted to GitHub.
+
+![Live Mode with Bugs and Now selected and the Fetch issues & run Qwen button ready.](docs/live/01-teach.jpg)
+
+### 2. Stop Qwen and refresh the page
+
+When you see **Qwen left a note**, click **End Qwen’s session**. Qwen also stops automatically after a minute.
+
+Look for **Offline** in the network. Refresh the same tab. **Shared memory** and **NOW** should still be there, along with a different bug report.
+
+<details>
+<summary>See what stays on screen after Qwen exits</summary>
+
+![Qwen is offline. The shared memory still connects both issues to NOW, and SmolLM2 is selected to take over.](docs/live/02-offline.jpg)
+
+</details>
+
+### 3. Let SmolLM2 take over
+
+Select **SmolLM2** and click **Run SmolLM2**. It considers the second bug twice. The **Alone** column shows its first answer. **With memory** shows what it chose after seeing your priority and Qwen’s note.
+
+In our run, SmolLM2 chose **NOW** both times. Look closer at the smaller text. After reading the note, it suggested checking for duplicates, just as Qwen had.
+
+<details>
+<summary>See SmolLM2’s two answers</summary>
+
+![SmolLM2 changes its first check from SPEC to DUPLICATE while keeping the priority at NOW.](docs/live/03-smollm2.jpg)
+
+</details>
+
+### 4. Give Llama the same bug
+
+Click **Compare with Llama 3.2**. Look at the **With memory** column.
+
+In this example, both assistants suggested checking for duplicates. SmolLM2 followed our **NOW** rule. Llama chose **LATER**. Mycelium flagged that answer for **Review** and kept our rule intact. **Matched** means the assistant followed both the priority and the suggested first check.
+
+![SmolLM2 shows NOW and Matched. Llama shows LATER and Review. The saved priority remains NOW.](docs/live/04-compare.jpg)
+
+**Want to check what survived?** Open **Inspect memory**. Find **File checksum after Qwen wrote the note**. Compare that string of letters and numbers with the one under **SmolLM2**. A match means SmolLM2 opened the exact file Qwen left. Llama’s code can differ because the file now includes SmolLM2’s decision.
+
+### 5. Change your mind
+
+Under **Test a correction**, select **Later** and click **Change priority to LATER**. The rule changes. **Stale decisions** shows **2** because both assistants made their decisions under the earlier rule.
+
+<details>
+<summary>See the new priority and the two decisions that need another look</summary>
+
+![Evidence changed. Current priority is LATER, both earlier decisions are marked stale and Undo correction is available.](docs/live/05-change.jpg)
+
+</details>
+
+### 6. Undo the change
+
+Click **Undo correction**. Look for **Priority restored** and **NOW**. The two earlier answers stay visible and still need review. Undo restores your rule without rewriting what either assistant decided.
+
+<details>
+<summary>See the restored rule and the original answers</summary>
+
+![Priority restored. NOW is back, both answers are still visible and the stale decision count remains two.](docs/live/06-undo.jpg)
+
+</details>
+
+## Other ways to try Mycelium
+
+- **[Interactive replay](https://mycelium-handoff.vigilantbeetle512.chatgpt.site/)** uses recorded model responses to a fictional billing problem. Choose **Explore step by step** to try different priorities. [How we recorded it](SHOWCASE.md)
+- **[Offline walkthrough](mycelium/living.html)** uses scripted answers. Select **Download raw file** on GitHub and open it in a browser.
+- **[Run your own private Sprite](LIVE.md)** or [set up a separate replay site](LAUNCH.md).
 
 ## What survived a cold stop?
 
@@ -56,7 +130,7 @@ Both readers changed their answer on the **same bug**. Llama still disagreed on 
 
 ## What happens when you change your mind?
 
-In the demo, a renewal complaint reaches a billing rule through two links. A separate documentation issue never uses that rule.
+In the replay, a renewal complaint reaches a billing rule through two links. A separate documentation issue never uses that rule.
 
 ```mermaid
 flowchart LR
