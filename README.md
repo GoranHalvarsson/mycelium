@@ -8,11 +8,13 @@ The **Sprites GitHub connector** reads issues. Qwen leaves a note on the Sprite�
 
 ## Try the demo
 
+[Run Live Mode on a private Fly.io Sprite](LIVE.md) to fetch open issues through the GitHub connector, end Qwen’s process and compare two new readers against the same saved rule.
+
 On GitHub, select [living.html](mycelium/living.html) → **Download raw file**. Open it in your browser. The demo works offline with no install, account or API key.
 
 **Would you treat a duplicate charge as urgent?** Set the priority, end Qwen’s session, then give Llama or SmolLM2 a new issue called *Two receipts for one renewal*. Click the new issue to see how it found your rule. Change your mind and watch which decision needs a second look.
 
-The walkthrough uses fictional issues, scripted model replies and snapshots from the SQLite engine. You can also [generate a replay with real models](GUIDE.md#run-the-interactive-handoff).
+The walkthrough uses fictional issues, scripted model replies and snapshots from the SQLite engine. For real model replies, [use the recorded demo guide](SHOWCASE.md) or [record a new run locally](GUIDE.md#run-the-interactive-handoff).
 
 ## What survived a cold stop?
 

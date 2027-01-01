@@ -9,6 +9,8 @@ Three local models take turns using one SQLite file. The writer suggests a first
 - The harness changes the bug priority in this experiment's database, verifies which decision went stale, then appends an undo event. The old decision still references earlier evidence. Llama 3.2 1B starts separately and repeats the paired comparisons in the opposite order.
 - Replay rebuilds prompts, decisions and memory from the 15 saved responses. It checks each stage boundary and the saved database. The report shows a constant-check baseline and raw model choices including disagreements. Three issues are too few to establish general accuracy. These records test consistency and are not independently signed attestations.
 
+For the separate browser-driven handoff with one live issue pair, see [Live Mode](LIVE.md). Its usage checks can also verify an explicitly approved four-dollar cap. The trial below keeps the one-dollar default.
+
 ## Local trial first
 
 Use Python 3.10+ and the pinned CPU assets from [the developer guide](GUIDE.md#enable-real-agents). Run from the repository root in Bash. If the standard model cache is present, skip the download. Each model starts a separate local llama.cpp server and exits after its stage. No hosted inference API is used.
